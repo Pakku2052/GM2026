@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" uid="uid://c0byx0va05j3s" path="res://scenes/killzone.tscn" id="5_iywne"]
 [ext_resource type="Script" uid="uid://w8wx0sy43e5u" path="res://scenes/death_screen.gd" id="6_p57ef"]
 [ext_resource type="FontFile" uid="uid://bdhyns708bj2r" path="res://assests/fonts/PixelOperator8-Bold.ttf" id="7_u5sy4"]
+[ext_resource type="Script" uid="uid://0qclv8n8kwtx" path="res://scenes/ui.gd" id="8_0tnpc"]
+[ext_resource type="FontFile" uid="uid://chi4qlaayffvb" path="res://assests/fonts/PixelOperator8.ttf" id="9_vtaks"]
+[ext_resource type="Texture2D" uid="uid://bsm80m33k507x" path="res://assests/sprites/coin.png" id="10_vtaks"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yqjtg"]
 texture = ExtResource("2_yqjtg")
@@ -229,9 +232,104 @@ default_font = ExtResource("7_u5sy4")
 [sub_resource type="FontVariation" id="FontVariation_0tnpc"]
 base_font = ExtResource("7_u5sy4")
 
+[sub_resource type="FontVariation" id="FontVariation_kvpfn"]
+base_font = ExtResource("9_vtaks")
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i64fm"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_11l1o"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d14el"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ikuy"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wnlwo"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jig8b"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xmuha"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kfxoj"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(112, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_jsmju"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(128, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_s0mny"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(144, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7cc30"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(160, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rojmm"]
+atlas = ExtResource("10_vtaks")
+region = Rect2(176, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_kvpfn"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i64fm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_11l1o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d14el")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ikuy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wnlwo")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jig8b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xmuha")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kfxoj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jsmju")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_s0mny")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7cc30")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rojmm")
+}],
+"loop": true,
+"name": &"default",
+"speed": 10.0
+}]
+
 [node name="game" type="Node2D" unique_id=1135385570]
 
-[node name="Player" parent="." unique_id=1725467600 instance=ExtResource("1_uwrxv")]
+[node name="Player" parent="." unique_id=1725467600 groups=["player"] instance=ExtResource("1_uwrxv")]
 position = Vector2(-118, 143)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=113588422]
@@ -261,7 +359,7 @@ shape = SubResource("WorldBoundaryShape2D_p57ef")
 [node name="Coins" type="Node" parent="." unique_id=502593106]
 
 [node name="Coin2" parent="Coins" unique_id=1300796654 instance=ExtResource("4_lbhrr")]
-position = Vector2(77, 123)
+position = Vector2(84, 82)
 
 [node name="Coin3" parent="Coins" unique_id=1338627241 instance=ExtResource("4_lbhrr")]
 position = Vector2(176, 49)
@@ -349,7 +447,7 @@ action_mode = 0
 text = "Spiel beenden"
 
 [node name="MenuButton" type="Button" parent="DeathScreen" unique_id=1094064057]
-anchors_preset = -1
+anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -364,26 +462,40 @@ theme_override_fonts/font = ExtResource("7_u5sy4")
 text = "Zum Hauptmenü"
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1122130636]
+script = ExtResource("8_0tnpc")
 
 [node name="HPBackground" type="ColorRect" parent="UI" unique_id=1791980137]
-anchors_preset = -1
-offset_left = 9.0
-offset_top = 126.0
-offset_right = 30.0
-offset_bottom = 128.0
-scale = Vector2(6.911478, 4.899402)
+offset_left = 8.000001
+offset_top = 63.000008
+offset_right = 29.0
+offset_bottom = 65.00001
+scale = Vector2(13.551477, 7.019402)
 size_flags_horizontal = 4
-color = Color(0.98428696, 0, 0, 1)
+color = Color(0.13077214, 0.13077214, 0.13077211, 1)
 
 [node name="HPBar" type="ColorRect" parent="UI" unique_id=1484819084]
-anchors_preset = -1
 offset_left = 9.0
-offset_top = 126.0
-offset_right = 30.0
-offset_bottom = 128.0
-scale = Vector2(6.911478, 4.899402)
+offset_top = 63.000008
+offset_right = 29.979595
+offset_bottom = 65.00001
+scale = Vector2(13.52458, 7.019402)
 size_flags_horizontal = 4
-color = Color(0.98428696, 0, 0, 1)
+color = Color(0.826509, 4.5724214e-06, 4.813075e-07, 1)
 
+[node name="CoinLabel" type="Label" parent="UI" unique_id=1571990606]
+offset_left = 29.0
+offset_top = 32.0
+offset_right = 69.0
+offset_bottom = 55.0
+theme_override_fonts/font = SubResource("FontVariation_kvpfn")
+text = "0"
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="UI" unique_id=1130977439]
+position = Vector2(20, 39)
+scale = Vector2(1.4374999, 1.5)
+sprite_frames = SubResource("SpriteFrames_kvpfn")
+autoplay = "default"
+
+[connection signal="coins_updated" from="Player" to="UI" method="_on_player_coins_updated"]
 [connection signal="pressed" from="DeathScreen/RestartButton" to="DeathScreen" method="_on_restart_button_pressed"]
 [connection signal="pressed" from="DeathScreen/QuitButton" to="DeathScreen" method="_on_quit_button_pressed"]

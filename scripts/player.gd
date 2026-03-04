@@ -1,10 +1,13 @@
 extends CharacterBody2D
 
-
 const SPEED = 130.0
 const JUMP_VELOCITY = -300.0
 
+# NEU: Coin-Variable
+var coins_collected := 0
 
+# NEU: Signal für UI-Updates
+signal coins_updated(coin_count)
 
 func _physics_process(delta: float) -> void:
 	# Add the gravity.
@@ -25,6 +28,13 @@ func _physics_process(delta: float) -> void:
 
 	move_and_slide()
 
+# NEU: Funktion zum Einsammeln von Coins
+func collect_coin(coin_value: int = 1):
+	coins_collected += coin_value
+	print("Coins gesammelt: ", coins_collected)
+	coins_updated.emit(coins_collected)  # Signal für UI
 
-func _on_button_pressed() -> void:
-	pass # Replace with function body.
+# NEU: Optional - Funktion zum Zurücksetzen
+func reset_coins():
+	coins_collected = 0
+	coins_updated.emit(coins_collected)
