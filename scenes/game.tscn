@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://b7njg4oldlwle" path="res://assests/sprites/world_tileset.png" id="2_yqjtg"]
 [ext_resource type="PackedScene" uid="uid://drp5v6ixggsaf" path="res://scenes/coin.tscn" id="4_lbhrr"]
 [ext_resource type="PackedScene" uid="uid://c0byx0va05j3s" path="res://scenes/killzone.tscn" id="5_iywne"]
+[ext_resource type="Script" uid="uid://w8wx0sy43e5u" path="res://scenes/death_screen.gd" id="6_p57ef"]
+[ext_resource type="FontFile" uid="uid://bdhyns708bj2r" path="res://assests/fonts/PixelOperator8-Bold.ttf" id="7_u5sy4"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yqjtg"]
 texture = ExtResource("2_yqjtg")
@@ -215,10 +217,22 @@ _data = {
 &"move": SubResource("Animation_p57ef")
 }
 
+[sub_resource type="FontVariation" id="FontVariation_u5sy4"]
+base_font = ExtResource("7_u5sy4")
+
+[sub_resource type="FontVariation" id="FontVariation_gee14"]
+base_font = ExtResource("7_u5sy4")
+
+[sub_resource type="Theme" id="Theme_u5sy4"]
+default_font = ExtResource("7_u5sy4")
+
+[sub_resource type="FontVariation" id="FontVariation_0tnpc"]
+base_font = ExtResource("7_u5sy4")
+
 [node name="game" type="Node2D" unique_id=1135385570]
 
 [node name="Player" parent="." unique_id=1725467600 instance=ExtResource("1_uwrxv")]
-position = Vector2(-42, 127)
+position = Vector2(-118, 143)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=113588422]
 position = Vector2(1, -9)
@@ -275,3 +289,101 @@ autoplay = &"RESET"
 
 [node name="Platform" parent="Platforms" unique_id=1515708238 instance=ExtResource("2_lnu2h")]
 position = Vector2(-63, 92)
+
+[node name="DeathScreen" type="CanvasLayer" parent="." unique_id=1356682507]
+visible = false
+script = ExtResource("6_p57ef")
+
+[node name="ColorRect" type="ColorRect" parent="DeathScreen" unique_id=1029885957]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0.007843138, 0, 1)
+
+[node name="RestartButton" type="Button" parent="DeathScreen" unique_id=2107358244]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -38.5
+offset_top = -15.5
+offset_right = 38.5
+offset_bottom = 15.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = SubResource("FontVariation_u5sy4")
+text = "Neustart"
+
+[node name="Label" type="Label" parent="DeathScreen" unique_id=1202035451]
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.264
+anchor_right = 0.531
+anchor_bottom = 1.0
+offset_left = -294.5
+offset_right = 294.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = SubResource("FontVariation_gee14")
+theme_override_font_sizes/font_size = 38
+text = "Du bist gestorben"
+
+[node name="QuitButton" type="Button" parent="DeathScreen" unique_id=1119739777]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -97.0
+offset_top = 58.0
+offset_right = 103.0
+offset_bottom = 82.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_u5sy4")
+theme_override_fonts/font = SubResource("FontVariation_0tnpc")
+action_mode = 0
+text = "Spiel beenden"
+
+[node name="MenuButton" type="Button" parent="DeathScreen" unique_id=1094064057]
+anchors_preset = -1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -105.0
+offset_top = 24.0
+offset_right = 105.0
+offset_bottom = 48.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("7_u5sy4")
+text = "Zum Hauptmenü"
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1122130636]
+
+[node name="HPBackground" type="ColorRect" parent="UI" unique_id=1791980137]
+anchors_preset = -1
+offset_left = 9.0
+offset_top = 126.0
+offset_right = 30.0
+offset_bottom = 128.0
+scale = Vector2(6.911478, 4.899402)
+size_flags_horizontal = 4
+color = Color(0.98428696, 0, 0, 1)
+
+[node name="HPBar" type="ColorRect" parent="UI" unique_id=1484819084]
+anchors_preset = -1
+offset_left = 9.0
+offset_top = 126.0
+offset_right = 30.0
+offset_bottom = 128.0
+scale = Vector2(6.911478, 4.899402)
+size_flags_horizontal = 4
+color = Color(0.98428696, 0, 0, 1)
+
+[connection signal="pressed" from="DeathScreen/RestartButton" to="DeathScreen" method="_on_restart_button_pressed"]
+[connection signal="pressed" from="DeathScreen/QuitButton" to="DeathScreen" method="_on_quit_button_pressed"]
