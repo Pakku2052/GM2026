@@ -1,5 +1,5 @@
 extends Area2D
-
+@onready var animation_player = $animation
 # NEU: Variable für Coin-Wert (falls du verschiedene Coins haben willst)
 @export var coin_value := 1
 
@@ -13,6 +13,7 @@ func _on_body_entered(body: Node2D) -> void:
 	# Prüfe ob der eintretende Body der Spieler ist
 	if body.name == "Player" or body.is_in_group("player"):
 		collect_coin(body)
+		
 
 func _on_area_entered(area: Area2D) -> void:
 	# Falls du Area2D für den Spieler verwendest
@@ -26,7 +27,7 @@ func collect_coin(player_node: Node2D):
 	if player_node.has_method("collect_coin"):
 		player_node.collect_coin(coin_value)
 	
-	# Optional: Sound oder Animation hier abspielen
-	
+	animation_player.play("pickup")
+	await animation_player.animation_finished
 	# Coin entfernen
 	queue_free()

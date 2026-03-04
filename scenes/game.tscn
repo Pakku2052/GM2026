@@ -10,6 +10,80 @@
 [ext_resource type="Script" uid="uid://0qclv8n8kwtx" path="res://scenes/ui.gd" id="8_0tnpc"]
 [ext_resource type="FontFile" uid="uid://chi4qlaayffvb" path="res://assests/fonts/PixelOperator8.ttf" id="9_vtaks"]
 [ext_resource type="Texture2D" uid="uid://bsm80m33k507x" path="res://assests/sprites/coin.png" id="10_vtaks"]
+[ext_resource type="AudioStream" uid="uid://ud5oiccpfl2m" path="res://assests/music/time_for_adventure.mp3" id="11_kvpfn"]
+
+[sub_resource type="GDScript" id="GDScript_dinhu"]
+resource_name = "SoundManager"
+script/source = "extends Node
+
+# Signale für Event-basierte Sounds (optional)
+signal coin_collected
+
+# Referenzen auf Sound-Streams
+@export var coin_sound: AudioStream
+@export var jump_sound: AudioStream
+@export var death_sound: AudioStream
+@export var background_music: AudioStream
+
+# Audio-Player für verschiedene Sound-Typen
+var sfx_player: AudioStreamPlayer
+var music_player: AudioStreamPlayer
+
+func _ready():
+	# SFX Player für Sound-Effekte
+	sfx_player = AudioStreamPlayer.new()
+	sfx_player.name = \"SFXPlayer\"
+	sfx_player.volume_db = -5.0  # Leiser als Musik
+	add_child(sfx_player)
+	
+	# Music Player für Hintergrundmusik
+	music_player = AudioStreamPlayer.new()
+	music_player.name = \"MusicPlayer\"
+	music_player.volume_db = -10.0
+	add_child(music_player)
+	
+	# Starte Hintergrundmusik falls vorhanden
+	if background_music:
+		play_background_music()
+
+func play_coin_sound():
+	play_sound(coin_sound)
+	emit_signal(\"coin_collected\")
+
+func play_jump_sound():
+	play_sound(jump_sound)
+
+func play_death_sound():
+	play_sound(death_sound)
+
+func play_sound(sound_stream: AudioStream):
+	if sound_stream and sfx_player:
+		sfx_player.stream = sound_stream
+		sfx_player.play()
+	elif sound_stream:
+		# Fallback: Temporären Player erstellen falls Hauptplayer belegt ist
+		var temp_player = AudioStreamPlayer.new()
+		temp_player.stream = sound_stream
+		temp_player.volume_db = -5.0
+		temp_player.finished.connect(temp_player.queue_free)
+		add_child(temp_player)
+		temp_player.play()
+
+func play_background_music():
+	if background_music and music_player:
+		music_player.stream = background_music
+		music_player.play()
+
+func stop_background_music():
+	if music_player:
+		music_player.stop()
+
+# Optional: Lautstärke anpassen
+func set_sfx_volume(volume_db: float):
+	sfx_player.volume_db = volume_db
+
+func set_music_volume(volume_db: float):
+	music_player.volume_db = volume_db"
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yqjtg"]
 texture = ExtResource("2_yqjtg")
@@ -328,6 +402,7 @@ animations = [{
 }]
 
 [node name="game" type="Node2D" unique_id=1135385570]
+script = SubResource("GDScript_dinhu")
 
 [node name="Player" parent="." unique_id=1725467600 groups=["player"] instance=ExtResource("1_uwrxv")]
 position = Vector2(-118, 143)
@@ -359,22 +434,28 @@ shape = SubResource("WorldBoundaryShape2D_p57ef")
 [node name="Coins" type="Node" parent="." unique_id=502593106]
 
 [node name="Coin2" parent="Coins" unique_id=1300796654 instance=ExtResource("4_lbhrr")]
-position = Vector2(84, 82)
+position = Vector2(55, 106)
+coin_value = null
 
 [node name="Coin3" parent="Coins" unique_id=1338627241 instance=ExtResource("4_lbhrr")]
 position = Vector2(176, 49)
+coin_value = null
 
 [node name="Coin" parent="Coins" unique_id=1723445076 instance=ExtResource("4_lbhrr")]
 position = Vector2(23, 69)
+coin_value = null
 
 [node name="Coin4" parent="Coins" unique_id=1852768238 instance=ExtResource("4_lbhrr")]
 position = Vector2(227, 69)
+coin_value = null
 
 [node name="Coin5" parent="Coins" unique_id=1947591888 instance=ExtResource("4_lbhrr")]
 position = Vector2(300, 81)
+coin_value = null
 
 [node name="Coin6" parent="Coins" unique_id=827925334 instance=ExtResource("4_lbhrr")]
 position = Vector2(377, 204)
+coin_value = null
 
 [node name="Platforms" type="Node" parent="." unique_id=284123393]
 
@@ -495,6 +576,12 @@ position = Vector2(20, 39)
 scale = Vector2(1.4374999, 1.5)
 sprite_frames = SubResource("SpriteFrames_kvpfn")
 autoplay = "default"
+
+[node name="Music" type="AudioStreamPlayer2D" parent="." unique_id=987131784]
+position = Vector2(93, 87)
+stream = ExtResource("11_kvpfn")
+autoplay = true
+bus = &"Music"
 
 [connection signal="coins_updated" from="Player" to="UI" method="_on_player_coins_updated"]
 [connection signal="pressed" from="DeathScreen/RestartButton" to="DeathScreen" method="_on_restart_button_pressed"]
