@@ -13,7 +13,11 @@
 [ext_resource type="AudioStream" uid="uid://ud5oiccpfl2m" path="res://assests/music/time_for_adventure.mp3" id="11_kvpfn"]
 [ext_resource type="Texture2D" uid="uid://c0iw6mhld1nd1" path="res://assests/sprites/slime_green.png" id="12_dinhu"]
 [ext_resource type="PackedScene" uid="uid://cjvwkf2bmsdvc" path="res://scenes/bullet.tscn" id="12_kvuet"]
+[ext_resource type="AudioStream" uid="uid://xoktai8cg3bl" path="res://scenes/df1ed5491bd9175.mp3" id="14_ir15t"]
 [ext_resource type="AudioStream" uid="uid://bjl6f2mqko2db" path="res://scenes/awp1.mp3" id="14_trtic"]
+[ext_resource type="AudioStream" uid="uid://bdavoh0gi0w11" path="res://scenes/hissy-monster-sound_z1fbwsvu.mp3" id="15_rysoc"]
+[ext_resource type="PackedScene" uid="uid://bq0vyqntkjp00" path="res://scenes/heal_item.tscn" id="16_ca42v"]
+[ext_resource type="Texture2D" uid="uid://cmrlet78rgkyj" path="res://assests/sprites/slime_purple.png" id="18_ssvqc"]
 
 [sub_resource type="GDScript" id="GDScript_dinhu"]
 resource_name = "SoundManager"
@@ -431,6 +435,7 @@ var last_direction := 1  # 1 = rechts, -1 = links
 signal enemy_died
 
 func _ready():
+	add_to_group(\"enemy\")
 	# Find the player in the scene (assuming it's in group \"player\")
 	player = get_tree().get_first_node_in_group(\"player\")
 	if not player:
@@ -562,6 +567,18 @@ func play_sound(sound: AudioStream):
 	audio_player.play()
 "
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_pl11u"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(48, 54, 24, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bhx41"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(48, 54, 24, 18)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qnb83"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(72, 54, 24, 18)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_trtic"]
 atlas = ExtResource("12_dinhu")
 region = Rect2(0, 0, 24, 24)
@@ -610,6 +627,25 @@ region = Rect2(72, 48, 24, 24)
 animations = [{
 "frames": [{
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_pl11u")
+}],
+"loop": false,
+"name": &"death",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bhx41")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qnb83")
+}],
+"loop": false,
+"name": &"hit",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_trtic")
 }, {
 "duration": 1.0,
@@ -643,12 +679,267 @@ animations = [{
 "texture": SubResource("AtlasTexture_e1j6l")
 }],
 "loop": true,
-"name": &"default",
+"name": &"idle",
 "speed": 10.0
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_bhx41"]
 radius = 6.0827627
+
+[sub_resource type="GDScript" id="GDScript_264po"]
+script/source = "extends CharacterBody2D
+
+@export var speed := 50.0
+@export var patrol_distance := 200.0  # Wie weit der Gegner patrouilliert
+@export var damage_percent := 0.5     # 0.5 = 50% Schaden (Hälfte der HP)
+@export var health := 2
+@export var hit_sound: AudioStream     # Sound für getroffen werden
+@export var death_sound: AudioStream   # Sound für Tod
+@export var touch_sound: AudioStream   # Sound wenn er Spieler berührt
+
+@onready var animated_sprite = $AnimatedSprite2D
+@onready var audio_player = $AudioStreamPlayer2D
+@onready var collision_shape = $CollisionShape2D
+@onready var hit_area = $HitArea  # NEU: Area2D für Berührung
+
+var start_position: Vector2
+var moving_right := true
+var is_dead := false
+var player: CharacterBody2D
+var can_damage := true  # Verhindert Mehrfachschaden
+var damage_cooldown := 1.0  # 1 Sekunde Pause zwischen Schaden
+
+signal enemy_died
+
+func _ready():
+	add_to_group(\"enemy\")
+	
+	# Startposition merken
+	start_position = global_position
+	
+	# Spieler finden
+	player = get_tree().get_first_node_in_group(\"player\")
+	if not player:
+		print(\"Warning: No player found in group 'player'\")
+	
+	# Audio-Player einrichten
+	if audio_player:
+		audio_player.max_distance = 800
+	
+	# HitArea einrichten - DAS IST WICHTIG!
+	if hit_area:
+		hit_area.body_entered.connect(_on_hit_area_body_entered)
+		print(\"HitArea verbunden!\")
+	else:
+		print(\"WARNUNG: Keine HitArea gefunden!\")
+	
+	# Animation starten
+	if animated_sprite:
+		animated_sprite.play(\"idle\")
+
+func _physics_process(delta):
+	if is_dead:
+		velocity.x = move_toward(velocity.x, 0, speed)
+		move_and_slide()
+		return
+	
+	# Patrouillieren
+	if moving_right:
+		velocity.x = speed
+		if global_position.x >= start_position.x + patrol_distance:
+			moving_right = false
+			animated_sprite.flip_h = true
+	else:
+		velocity.x = -speed
+		if global_position.x <= start_position.x - patrol_distance:
+			moving_right = true
+			animated_sprite.flip_h = false
+	
+	# Animation
+	if animated_sprite:
+		if velocity.x != 0:
+			animated_sprite.play(\"run\")
+		else:
+			animated_sprite.play(\"idle\")
+	
+	move_and_slide()
+
+# NEU: Wird aufgerufen wenn ein Body die HitArea betritt
+func _on_hit_area_body_entered(body):
+	if is_dead or not can_damage:
+		return
+	
+	# Prüfen ob es der Spieler ist
+	if body.is_in_group(\"player\"):
+		print(\"PatrolEnemy HAT Spieler berührt!\")
+		
+		# Sound abspielen
+		play_sound(touch_sound)
+		
+		# Schaden verursachen
+		if body.has_method(\"take_damage\"):
+			var damage_amount = ceil(body.max_health * damage_percent)
+			body.take_damage(damage_amount)
+			print(\"Spieler verliert \", damage_amount, \" HP (\", damage_percent * 100, \"%)\")
+			
+			# Cooldown aktivieren (kein Mehrfachschaden)
+			can_damage = false
+			await get_tree().create_timer(damage_cooldown).timeout
+			can_damage = true
+
+# Die alte Funktion kann weg oder als Backup bleiben
+func _on_player_touched(player_body):
+	# Diese Funktion wird nicht mehr benötigt, da wir die Area verwenden
+	pass
+
+func take_damage(damage_amount: int = 1):
+	if is_dead:
+		return
+	
+	health -= damage_amount
+	print(\"PatrolEnemy took damage! Health: \", health)
+	
+	# Getroffen-Sound
+	play_sound(hit_sound)
+	
+	# Kurze Rückstoß-Animation
+	if animated_sprite:
+		animated_sprite.modulate = Color.RED
+		await get_tree().create_timer(0.1).timeout
+		animated_sprite.modulate = Color.WHITE
+	
+	if health <= 0:
+		die()
+
+func die():
+	is_dead = true
+	velocity = Vector2.ZERO
+	
+	# Todessound
+	play_sound(death_sound)
+	
+	if animated_sprite:
+		if animated_sprite.sprite_frames.has_animation(\"death\"):
+			animated_sprite.play(\"death\")
+		else:
+			# Einfach verschwinden
+			visible = false
+	
+	enemy_died.emit()
+	
+	# Collision deaktivieren
+	set_collision_layer_value(1, false)
+	set_collision_mask_value(1, false)
+	if collision_shape:
+		collision_shape.disabled = true
+	if hit_area:
+		hit_area.monitoring = false  # Auch HitArea deaktivieren
+	
+	# Entfernen
+	if animated_sprite and animated_sprite.sprite_frames.has_animation(\"death\"):
+		await animated_sprite.animation_finished
+	
+	queue_free()
+
+func play_sound(sound: AudioStream):
+	if not audio_player or not sound:
+		return
+	
+	audio_player.pitch_scale = randf_range(0.95, 1.05)
+	audio_player.stream = sound
+	audio_player.play()
+"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sww3w"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_suyxu"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sgl2t"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qouja"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wljb1"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(0, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v2yb1"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(24, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_js0lu"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(48, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gxtfn"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(72, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_twgab"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(0, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_02fa5"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(24, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nepv3"]
+atlas = ExtResource("18_ssvqc")
+region = Rect2(72, 48, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_7025r"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sww3w")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_suyxu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sgl2t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qouja")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wljb1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v2yb1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_js0lu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gxtfn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_twgab")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_02fa5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nepv3")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ssvqc"]
+size = Vector2(20, 12.407352)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_ssvqc"]
+radius = 9.386989
 
 [node name="game" type="Node2D" unique_id=1135385570]
 script = SubResource("GDScript_dinhu")
@@ -680,10 +971,65 @@ position = Vector2(-12, 171)
 [node name="CollisionShape2D2" type="CollisionShape2D" parent="Killzone" unique_id=673395368]
 shape = SubResource("WorldBoundaryShape2D_p57ef")
 
-[node name="Coins" type="Node" parent="." unique_id=502593106]
+[node name="Coins and misc" type="Node" parent="." unique_id=502593106]
 
-[node name="Coin5" parent="Coins" unique_id=1947591888 instance=ExtResource("4_lbhrr")]
+[node name="Coin5" parent="Coins and misc" unique_id=1947591888 instance=ExtResource("4_lbhrr")]
 position = Vector2(167, 118)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin6" parent="Coins and misc" unique_id=1723445076 instance=ExtResource("4_lbhrr")]
+position = Vector2(330, 147)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin7" parent="Coins and misc" unique_id=1784379701 instance=ExtResource("4_lbhrr")]
+position = Vector2(383, 149)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin8" parent="Coins and misc" unique_id=1438648360 instance=ExtResource("4_lbhrr")]
+position = Vector2(440, 148)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin12" parent="Coins and misc" unique_id=1642619523 instance=ExtResource("4_lbhrr")]
+position = Vector2(651, 51)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin13" parent="Coins and misc" unique_id=708557627 instance=ExtResource("4_lbhrr")]
+position = Vector2(745, 50)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin14" parent="Coins and misc" unique_id=1634145838 instance=ExtResource("4_lbhrr")]
+position = Vector2(838, 50)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin15" parent="Coins and misc" unique_id=810559306 instance=ExtResource("4_lbhrr")]
+position = Vector2(921, 50)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin9" parent="Coins and misc" unique_id=380744678 instance=ExtResource("4_lbhrr")]
+position = Vector2(244, 149)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin10" parent="Coins and misc" unique_id=506634660 instance=ExtResource("4_lbhrr")]
+position = Vector2(401, 51.999985)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin11" parent="Coins and misc" unique_id=809964526 instance=ExtResource("4_lbhrr")]
+position = Vector2(332, 51)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin16" parent="Coins and misc" unique_id=92914995 instance=ExtResource("4_lbhrr")]
+position = Vector2(536, 51.999996)
 scale = Vector2(1.76, 1.7600024)
 coin_value = null
 
@@ -783,6 +1129,7 @@ offset_bottom = 65.00001
 scale = Vector2(13.551477, 7.019402)
 size_flags_horizontal = 4
 color = Color(0.13077214, 0.13077214, 0.13077211, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="HPBar" type="ColorRect" parent="UI" unique_id=1484819084]
 offset_left = 9.0
@@ -792,6 +1139,7 @@ offset_bottom = 65.00001
 scale = Vector2(13.52458, 7.019402)
 size_flags_horizontal = 4
 color = Color(0.826509, 4.5724214e-06, 4.813075e-07, 1)
+metadata/_edit_use_anchors_ = true
 
 [node name="CoinLabel" type="Label" parent="UI" unique_id=1571990606]
 offset_left = 29.0
@@ -800,6 +1148,7 @@ offset_right = 69.0
 offset_bottom = 55.0
 theme_override_fonts/font = SubResource("FontVariation_kvpfn")
 text = "0"
+metadata/_edit_use_anchors_ = true
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="UI" unique_id=1130977439]
 position = Vector2(20, 39)
@@ -813,21 +1162,6 @@ stream = ExtResource("11_kvpfn")
 autoplay = true
 bus = &"Music"
 
-[node name="Coin5" parent="." unique_id=1723445076 instance=ExtResource("4_lbhrr")]
-position = Vector2(330, 147)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
-
-[node name="Coin6" parent="." unique_id=1784379701 instance=ExtResource("4_lbhrr")]
-position = Vector2(383, 149)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
-
-[node name="Coin7" parent="." unique_id=1438648360 instance=ExtResource("4_lbhrr")]
-position = Vector2(440, 148)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
-
 [node name="EnemyRange" type="CharacterBody2D" parent="." unique_id=855261032]
 position = Vector2(755, 137)
 scale = Vector2(2.0271578, 1.9343369)
@@ -835,20 +1169,21 @@ script = SubResource("GDScript_kvuet")
 shooting_cooldown = 5.0
 bullet_scene = ExtResource("12_kvuet")
 shoot_sound = ExtResource("14_trtic")
+hit_sound = ExtResource("14_ir15t")
+death_sound = ExtResource("15_rysoc")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="EnemyRange" unique_id=334710644]
-position = Vector2(0.2933731, -0.02048111)
+position = Vector2(0.49329513, 2.5848625)
 scale = Vector2(0.97555226, 1.0017067)
 sprite_frames = SubResource("SpriteFrames_pl11u")
-autoplay = "default"
-frame = 5
-frame_progress = 0.9867303
+animation = &"death"
+autoplay = "idle"
 
 [node name="ShootTimer" type="Timer" parent="EnemyRange" unique_id=1702728696]
 wait_time = 4.631
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyRange" unique_id=1733213722]
-position = Vector2(0, 6)
+position = Vector2(0, 6.203678)
 shape = SubResource("CircleShape2D_bhx41")
 
 [node name="RayCast2D" type="RayCast2D" parent="EnemyRange" unique_id=1586645411]
@@ -856,51 +1191,46 @@ position = Vector2(-1.8827255e-05, 1.5051203)
 target_position = Vector2(0, 250)
 
 [node name="Muzzle" type="Marker2D" parent="EnemyRange" unique_id=165345571]
-position = Vector2(1.4543533e-05, -3.6188102)
+position = Vector2(1.4543533e-05, -4.652756)
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="EnemyRange" unique_id=717035486]
 visible = false
 stream = ExtResource("14_trtic")
 
-[node name="Coin8" parent="." unique_id=380744678 instance=ExtResource("4_lbhrr")]
-position = Vector2(244, 149)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
+[node name="HealItem" parent="." unique_id=410164352 instance=ExtResource("16_ca42v")]
+position = Vector2(873, 148)
+collision_layer = 7
+collision_mask = 7
 
-[node name="Coin9" parent="." unique_id=506634660 instance=ExtResource("4_lbhrr")]
-position = Vector2(401, 51.999985)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
+[node name="PatrolEnemy" type="CharacterBody2D" parent="." unique_id=817029893]
+position = Vector2(1051, 134)
+scale = Vector2(2.0271578, 1.9343369)
+script = SubResource("GDScript_264po")
 
-[node name="Coin10" parent="." unique_id=809964526 instance=ExtResource("4_lbhrr")]
-position = Vector2(332, 51)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="PatrolEnemy" unique_id=1096102935]
+position = Vector2(0.4933014, 0.516973)
+sprite_frames = SubResource("SpriteFrames_7025r")
+animation = &"idle"
+autoplay = "idle"
 
-[node name="Coin11" parent="." unique_id=92914995 instance=ExtResource("4_lbhrr")]
-position = Vector2(536, 51.999996)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PatrolEnemy" unique_id=838852903]
+light_mask = 7
+visibility_layer = 7
+position = Vector2(0.49328613, 5.6867065)
+shape = SubResource("RectangleShape2D_ssvqc")
 
-[node name="Coin12" parent="." unique_id=1642619523 instance=ExtResource("4_lbhrr")]
-position = Vector2(651, 51)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
+[node name="HitArea" type="Area2D" parent="PatrolEnemy" unique_id=1305788649]
+collision_layer = 0
+collision_mask = 2
 
-[node name="Coin13" parent="." unique_id=708557627 instance=ExtResource("4_lbhrr")]
-position = Vector2(745, 50)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
+[node name="CollisionShape2D" type="CollisionShape2D" parent="PatrolEnemy/HitArea" unique_id=794407648]
+position = Vector2(0.4933015, 6.203676)
+shape = SubResource("CircleShape2D_ssvqc")
 
-[node name="Coin14" parent="." unique_id=1634145838 instance=ExtResource("4_lbhrr")]
-position = Vector2(838, 50)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
-
-[node name="Coin15" parent="." unique_id=810559306 instance=ExtResource("4_lbhrr")]
-position = Vector2(921, 50)
-scale = Vector2(1.76, 1.7600024)
-coin_value = null
+[node name="HealItem2" parent="." unique_id=2132522895 instance=ExtResource("16_ca42v")]
+position = Vector2(1387, 151)
+collision_layer = 7
+collision_mask = 7
 
 [connection signal="coins_updated" from="Player" to="UI" method="_on_player_coins_updated"]
 [connection signal="pressed" from="DeathScreen/RestartButton" to="DeathScreen" method="_on_restart_button_pressed"]

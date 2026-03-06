@@ -1,0 +1,66 @@
+[gd_scene format=3 uid="uid://bq0vyqntkjp00"]
+
+[ext_resource type="AudioStream" uid="uid://cgbxcte6hcxkh" path="res://scenes/ozenge_pack_set_down_table_002_28718.mp3" id="1_v30yx"]
+[ext_resource type="Texture2D" uid="uid://d3wmf42c3m2yd" path="res://scenes/—Pngtree—first aid box vector icon_3723482.png" id="2_y5tl3"]
+
+[sub_resource type="GDScript" id="GDScript_2n0gh"]
+script/source = "extends Area2D
+
+@export var heal_amount := 2
+@export var pickup_sound: AudioStream  # Sound im Inspector zuweisen
+
+@onready var sprite = $Sprite2D
+@onready var collision_shape = $CollisionShape2D
+@onready var audio_player = $AudioStreamPlayer2D
+
+func _ready():
+	# Signal verbinden
+	body_entered.connect(_on_body_entered)
+	
+	print(\"HealBox bereit an Position: \", global_position)
+
+func _on_body_entered(body):
+	# Prüfen ob der Spieler die Box berührt
+	if body.is_in_group(\"player\"):
+		print(\"Spieler erkannt! Heile für: \", heal_amount)
+		
+		# Spieler heilen
+		if body.has_method(\"heal\"):
+			body.heal(heal_amount)
+			
+			# Sound abspielen (falls vorhanden)
+			if pickup_sound and audio_player:
+				audio_player.stream = pickup_sound
+				audio_player.play()
+				
+				# Box unsichtbar machen
+				sprite.visible = false
+				collision_shape.disabled = true
+				
+				# Warten bis Sound fertig, dann Box löschen
+				await audio_player.finished
+			
+			# Box löschen
+			queue_free()
+"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_21fix"]
+size = Vector2(19, 13)
+
+[node name="HealItem" type="Area2D" unique_id=2132522895]
+script = SubResource("GDScript_2n0gh")
+pickup_sound = ExtResource("1_v30yx")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1924768300]
+position = Vector2(0.5, 0.5)
+shape = SubResource("RectangleShape2D_21fix")
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1526903159]
+stream = ExtResource("1_v30yx")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=137619310]
+position = Vector2(0.5000008, -0.3749839)
+scale = Vector2(0.024414057, 0.022705108)
+texture = ExtResource("2_y5tl3")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
