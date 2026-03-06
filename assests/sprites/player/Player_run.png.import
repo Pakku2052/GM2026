@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dnj6wr1vdudkd"
-path="res://.godot/imported/Player_death.png-abd4d974756ed52fc224580b3e11a79b.ctex"
+uid="uid://dfaqoypupchax"
+path="res://.godot/imported/Player_run.png-82f105334fd67425438afeed3c263d2f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assests/sprites/Neuer Player/Player_death.png"
-dest_files=["res://.godot/imported/Player_death.png-abd4d974756ed52fc224580b3e11a79b.ctex"]
+source_file="res://assests/sprites/player/Player_run.png"
+dest_files=["res://.godot/imported/Player_run.png-82f105334fd67425438afeed3c263d2f.ctex"]
 
 [params]
 

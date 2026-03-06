@@ -11,6 +11,9 @@
 [ext_resource type="FontFile" uid="uid://chi4qlaayffvb" path="res://assests/fonts/PixelOperator8.ttf" id="9_vtaks"]
 [ext_resource type="Texture2D" uid="uid://bsm80m33k507x" path="res://assests/sprites/coin.png" id="10_vtaks"]
 [ext_resource type="AudioStream" uid="uid://ud5oiccpfl2m" path="res://assests/music/time_for_adventure.mp3" id="11_kvpfn"]
+[ext_resource type="Texture2D" uid="uid://c0iw6mhld1nd1" path="res://assests/sprites/slime_green.png" id="12_dinhu"]
+[ext_resource type="PackedScene" uid="uid://cjvwkf2bmsdvc" path="res://scenes/bullet.tscn" id="12_kvuet"]
+[ext_resource type="AudioStream" uid="uid://bjl6f2mqko2db" path="res://scenes/awp1.mp3" id="14_trtic"]
 
 [sub_resource type="GDScript" id="GDScript_dinhu"]
 resource_name = "SoundManager"
@@ -401,16 +404,262 @@ animations = [{
 "speed": 10.0
 }]
 
+[sub_resource type="GDScript" id="GDScript_kvuet"]
+script/source = "extends CharacterBody2D
+
+@export var speed := 50.0
+@export var detection_range := 300.0
+@export var shooting_range := 200.0
+@export var shooting_cooldown := 1.5
+@export var bullet_scene: PackedScene
+@export var health := 3
+@export var shoot_sound: AudioStream  # Sound für Schuss
+@export var hit_sound: AudioStream     # Sound für getroffen werden
+@export var death_sound: AudioStream   # Sound für Tod
+
+@onready var animated_sprite = $AnimatedSprite2D
+@onready var ray_cast = $RayCast2D
+@onready var shoot_timer = $ShootTimer
+@onready var muzzle = $Muzzle
+@onready var audio_player = $AudioStreamPlayer2D  # Audio-Player für Sounds
+
+var player: CharacterBody2D
+var can_shoot := true
+var is_dead := false
+var last_direction := 1  # 1 = rechts, -1 = links
+
+signal enemy_died
+
+func _ready():
+	# Find the player in the scene (assuming it's in group \"player\")
+	player = get_tree().get_first_node_in_group(\"player\")
+	if not player:
+		print(\"Warning: No player found in group 'player'\")
+	
+	if shoot_timer:
+		shoot_timer.wait_time = shooting_cooldown
+		shoot_timer.timeout.connect(_on_shoot_timer_timeout)
+	
+	# Audio-Player einrichten
+	if audio_player:
+		audio_player.max_distance = 800  # Wie weit der Sound zu hören ist
+		audio_player.panning_strength = 0.8  # Stereo-Effekt
+
+func _physics_process(delta):
+	if is_dead or not player:
+		return
+	
+	var distance_to_player = global_position.distance_to(player.global_position)
+	var direction_to_player = (player.global_position - global_position).normalized()
+	
+	# Update sprite direction
+	if direction_to_player.x != 0:
+		last_direction = sign(direction_to_player.x)
+		animated_sprite.flip_h = last_direction < 0
+	
+	# Check if player is in detection range
+	if distance_to_player <= detection_range:
+		# Set raycast to point at player
+		ray_cast.target_position = to_local(player.global_position)
+		ray_cast.force_raycast_update()
+		
+		var can_see_player = not ray_cast.is_colliding() or ray_cast.get_collider() == player
+		
+		if distance_to_player <= shooting_range and can_see_player:
+			# Stop moving and shoot
+			velocity.x = move_toward(velocity.x, 0, speed)
+			animated_sprite.play(\"aim\")
+			
+			if can_shoot:
+				shoot()
+		else:
+			# Move towards player
+			velocity.x = direction_to_player.x * speed
+			animated_sprite.play(\"run\")
+	else:
+		# Idle when player out of range
+		velocity.x = move_toward(velocity.x, 0, speed)
+		animated_sprite.play(\"idle\")
+	
+	move_and_slide()
+
+func shoot():
+	if not bullet_scene or not muzzle:
+		print(\"Error: Bullet scene or muzzle not set!\")
+		return
+	
+	can_shoot = false
+	shoot_timer.start()
+	
+	# Schuss-Sound abspielen
+	play_sound(shoot_sound)
+	
+	# Create bullet
+	var bullet = bullet_scene.instantiate()
+	get_parent().add_child(bullet)
+	bullet.global_position = muzzle.global_position
+	
+	# Set bullet direction
+	var direction = (player.global_position - muzzle.global_position).normalized()
+	bullet.set_direction(direction)
+	
+	# Play shoot animation if you have one
+	if animated_sprite.sprite_frames.has_animation(\"shoot\"):
+		animated_sprite.play(\"shoot\")
+
+func _on_shoot_timer_timeout():
+	can_shoot = true
+
+func take_damage(damage_amount: int = 1):
+	if is_dead:
+		return
+	
+	health -= damage_amount
+	print(\"Enemy took damage! Health: \", health)
+	
+	# Getroffen-Sound abspielen
+	play_sound(hit_sound)
+	
+	# Play hit animation
+	if animated_sprite.sprite_frames.has_animation(\"hit\"):
+		animated_sprite.play(\"hit\")
+		await animated_sprite.animation_finished
+	
+	if health <= 0:
+		die()
+
+func die():
+	is_dead = true
+	velocity = Vector2.ZERO
+	
+	# Todessound abspielen
+	play_sound(death_sound)
+	
+	animated_sprite.play(\"death\")
+	enemy_died.emit()
+	
+	# Disable collision
+	set_collision_layer_value(1, false)
+	set_collision_mask_value(1, false)
+	
+	# Wait for death animation to finish then remove
+	await animated_sprite.animation_finished
+	queue_free()
+
+# Hilfsfunktion zum Abspielen von Sounds
+func play_sound(sound: AudioStream):
+	if not audio_player:
+		print(\"Warning: No AudioStreamPlayer2D node found!\")
+		return
+	
+	if not sound:
+		return  # Kein Sound zugewiesen, einfach ignorieren
+	
+	# Optional: Zufällige Tonhöhe für Variation
+	audio_player.pitch_scale = randf_range(0.95, 1.05)
+	
+	audio_player.stream = sound
+	audio_player.play()
+"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_trtic"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(0, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ir15t"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(24, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ca42v"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(48, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rysoc"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(72, 0, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ssvqc"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(0, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_264po"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(24, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1kice"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(48, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5newe"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(72, 24, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_37s47"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(0, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bt5mj"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(24, 48, 24, 24)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_e1j6l"]
+atlas = ExtResource("12_dinhu")
+region = Rect2(72, 48, 24, 24)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_pl11u"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_trtic")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ir15t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ca42v")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rysoc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ssvqc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_264po")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1kice")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5newe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_37s47")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bt5mj")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_e1j6l")
+}],
+"loop": true,
+"name": &"default",
+"speed": 10.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_bhx41"]
+radius = 6.0827627
+
 [node name="game" type="Node2D" unique_id=1135385570]
 script = SubResource("GDScript_dinhu")
 
 [node name="Player" parent="." unique_id=1725467600 groups=["player"] instance=ExtResource("1_uwrxv")]
-position = Vector2(212.00002, 99)
+position = Vector2(293, 34)
 scale = Vector2(0.07311067, 0.075248994)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=113588422]
 position = Vector2(-100.00019, 112.50105)
-zoom = Vector2(4, 4)
+zoom = Vector2(2, 2)
 limit_left = -9999952
 limit_top = -9999957
 limit_right = 10000048
@@ -423,7 +672,7 @@ tile_set = SubResource("TileSet_lbhrr")
 format = 2
 layer_0/name = "Background"
 layer_1/name = "Mid"
-layer_1/tile_data = PackedInt32Array(589819, 1, 0, 589820, 1, 0, 589821, 1, 0, 589822, 1, 0, 524287, 1, 0, 655352, 1, 0, 655353, 1, 0, 655354, 1, 0, 720890, 327680, 1, 655358, 327680, 1, 720894, 327680, 1, 655357, 327680, 1, 393217, 327680, 1, 393218, 327680, 1, 458754, 327680, 1, 458753, 327680, 1, 327681, 1, 0, 327682, 1, 0, 393216, 1, 0, 589825, 393216, 0, 589826, 393216, 0, 589827, 393216, 0, 655362, 393216, 0, 327685, 262144, 0, 393221, 262144, 1, 327686, 327680, 0, 393222, 327680, 1, 327687, 393216, 0, 393223, 393216, 1, 327689, 589824, 0, 589818, 1, 0, 524286, 1, 0, 458751, 1, 0, 327680, 1, 0, 196608, 589825, 0, 196609, 655361, 0, 196610, 720897, 0, 524293, 1, 0, 524292, 1, 0, 524294, 1, 0, 524295, 1, 0, 524296, 1, 0, 524297, 1, 0, 524298, 1, 0, 524299, 1, 0, 524300, 1, 0, 524301, 1, 0, 524302, 1, 0, 524303, 1, 0, 524304, 1, 0, 524305, 1, 0, 524306, 1, 0, 524307, 1, 0, 524308, 1, 0, 524309, 1, 0, 524310, 1, 0, 524311, 1, 0, 524312, 1, 0, 524313, 1, 0, 589849, 1, 0, 589850, 1, 0, 589851, 1, 0, 589852, 1, 0, 589853, 1, 0, 589854, 1, 0, 589855, 1, 0, 589856, 1, 0, 262170, 1, 0, 262171, 1, 0, 262172, 1, 0, 262173, 1, 0, 262174, 1, 0, 262175, 1, 0, 262176, 1, 0, 262177, 1, 0, 262178, 1, 0, 262179, 1, 0, 262180, 1, 0, 262181, 1, 0, 262182, 1, 0, 262183, 1, 0, 589857, 1, 0, 589858, 1, 0, 589859, 1, 0, 589860, 1, 0, 589861, 1, 0, 589862, 1, 0, 589863, 1, 0, 524322, 196609, 8, 458786, 196609, 6, 393250, 196609, 5, 393249, 131073, 5, 393251, 262145, 5, 327688, 1, 11, 524314, 1, 0, 589864, 1, 0, 589865, 1, 0, 589866, 1, 0, 589867, 1, 0, 589868, 1, 0, 589869, 1, 0, 524330, 1, 0, 458795, 1, 0, 393260, 1, 0, 327725, 1, 0, 262190, 1, 0, 262185, 1, 0, 262184, 1, 0, 262169, 1, 0, 262168, 1, 0, 262167, 1, 0, 262166, 1, 0, 262165, 1, 0, 262164, 1, 0, 262163, 1, 0, 262162, 1, 0, 262161, 1, 0, 262160, 1, 0, 262159, 1, 0)
+layer_1/tile_data = PackedInt32Array(589819, 1, 0, 589820, 1, 0, 589821, 1, 0, 589822, 1, 0, 524287, 1, 0, 655352, 1, 0, 655353, 1, 0, 655354, 1, 0, 720890, 327680, 1, 655358, 327680, 1, 720894, 327680, 1, 655357, 327680, 1, 393217, 327680, 1, 393218, 327680, 1, 458754, 327680, 1, 458753, 327680, 1, 327681, 1, 0, 327682, 1, 0, 393216, 1, 0, 589825, 393216, 0, 589826, 393216, 0, 589827, 393216, 0, 655362, 393216, 0, 327685, 262144, 0, 393221, 262144, 1, 327686, 327680, 0, 393222, 327680, 1, 327687, 393216, 0, 393223, 393216, 1, 327689, 589824, 0, 589818, 1, 0, 524286, 1, 0, 458751, 1, 0, 327680, 1, 0, 196608, 589825, 0, 196609, 655361, 0, 196610, 720897, 0, 524293, 1, 0, 524292, 1, 0, 524294, 1, 0, 524295, 1, 0, 524296, 1, 0, 524297, 1, 0, 524298, 1, 0, 524299, 1, 0, 262170, 1, 0, 262171, 1, 0, 262172, 1, 0, 327688, 1, 11, 262169, 1, 0, 262168, 1, 0, 262167, 1, 0, 262166, 1, 0, 262165, 1, 0, 262164, 1, 0, 262163, 1, 0, 262162, 1, 0, 262161, 1, 0, 262160, 1, 0, 262159, 1, 0, 655386, 1, 0, 655387, 1, 0, 655388, 1, 0, 655389, 1, 0, 655390, 1, 0, 655391, 1, 0, 655392, 1, 0, 655393, 1, 0, 655394, 1, 0, 655395, 1, 0, 655396, 1, 0, 655397, 1, 0, 655398, 1, 0, 655399, 1, 0, 655400, 1, 0, 655401, 1, 0, 655402, 1, 0, 655403, 1, 0, 655404, 1, 0, 655405, 1, 0, 655406, 1, 0, 655407, 1, 0, 655408, 1, 0, 655409, 1, 0, 655410, 1, 0, 655411, 1, 0, 655412, 1, 0, 655413, 1, 0, 655414, 1, 0, 655415, 1, 0, 655416, 1, 0, 655417, 1, 0, 655418, 1, 0, 655419, 1, 0, 655420, 1, 0, 655421, 1, 0, 655422, 1, 0, 655423, 1, 0, 655424, 1, 0, 655425, 1, 0, 262200, 1, 0, 262201, 1, 0, 327737, 1, 0, 655426, 1, 0, 655427, 1, 0, 655428, 1, 0, 655429, 1, 0, 655430, 1, 0, 655431, 1, 0, 655432, 1, 0, 655433, 1, 0, 655434, 1, 0, 655435, 1, 0, 655436, 1, 0, 655437, 1, 0, 655438, 1, 0, 655439, 1, 0, 655440, 1, 0, 655441, 1, 0, 655442, 1, 0, 655443, 1, 0, 655444, 1, 0, 655445, 1, 0, 655446, 1, 0, 655447, 1, 0, 655448, 1, 0, 655449, 1, 0, 655450, 1, 0, 655451, 1, 0, 655452, 1, 0, 655453, 1, 0, 655454, 1, 0, 655455, 1, 0, 655456, 1, 0, 655457, 1, 0, 655458, 1, 0, 655459, 1, 0, 655460, 1, 0, 655461, 1, 0, 262202, 1, 0, 262203, 1, 0, 262204, 1, 0, 262205, 1, 0, 262206, 1, 0, 262207, 1, 0, 262208, 1, 0, 196672, 1, 0, 196673, 1, 0, 196674, 1, 0, 196675, 1, 0, 196676, 1, 0, 196677, 1, 0, 196678, 1, 0, 196679, 1, 0, 196680, 1, 0, 262216, 1, 0, 262217, 1, 0, 262218, 1, 0, 262219, 1, 0, 262220, 1, 0, 262221, 1, 0, 262222, 1, 0, 262223, 1, 0, 262224, 1, 0, 262225, 1, 0, 262226, 1, 0, 262227, 1, 0, 262228, 1, 0, 262229, 1, 0, 262230, 1, 0, 262231, 1, 0, 262232, 1, 0, 262233, 1, 0, 262234, 1, 0, 262235, 1, 0, 262236, 1, 0, 262237, 1, 0, 262238, 1, 0, 262239, 1, 0, 262240, 1, 0, 262241, 1, 0, 262242, 1, 0, 262243, 1, 0, 655385, 1, 0, 655384, 1, 0, 655383, 1, 0, 655382, 1, 0, 720917, 1, 0, 720916, 1, 0, 720915, 1, 0, 720914, 1, 0, 720913, 1, 0, 720912, 1, 0, 720911, 1, 0, 720910, 1, 0, 655374, 1, 0, 655375, 1, 0, 655376, 1, 0, 655377, 1, 0, 655378, 1, 0, 655379, 1, 0, 655380, 1, 0, 655381, 1, 0, 720918, 1, 0, 720919, 1, 0, 720920, 1, 0, 720921, 1, 0, 720922, 1, 0, 720923, 1, 0, 720924, 1, 0, 720925, 1, 0, 720926, 1, 0, 720927, 1, 0, 720928, 1, 0, 720929, 1, 0, 720930, 1, 0, 720931, 1, 0, 720932, 1, 0, 720933, 1, 0, 720934, 1, 0, 720935, 1, 0, 720936, 1, 0, 720937, 1, 0, 589835, 1, 0, 655371, 1, 0, 655372, 1, 0, 655373, 1, 0, 720909, 1, 0, 720908, 1, 0, 720907, 1, 0, 262176, 1, 0, 262177, 1, 0, 262178, 1, 0, 262183, 1, 0, 262184, 1, 0, 262185, 1, 0, 262189, 1, 0, 262190, 1, 0, 262191, 1, 0, 262195, 1, 0, 262196, 1, 0, 262197, 1, 0)
 
 [node name="Killzone" parent="." unique_id=386262146 instance=ExtResource("5_iywne")]
 position = Vector2(-12, 171)
@@ -434,7 +683,7 @@ shape = SubResource("WorldBoundaryShape2D_p57ef")
 [node name="Coins" type="Node" parent="." unique_id=502593106]
 
 [node name="Coin5" parent="Coins" unique_id=1947591888 instance=ExtResource("4_lbhrr")]
-position = Vector2(173, 118)
+position = Vector2(167, 118)
 scale = Vector2(1.76, 1.7600024)
 coin_value = null
 
@@ -565,17 +814,91 @@ autoplay = true
 bus = &"Music"
 
 [node name="Coin5" parent="." unique_id=1723445076 instance=ExtResource("4_lbhrr")]
-position = Vector2(267, 51)
+position = Vector2(330, 147)
 scale = Vector2(1.76, 1.7600024)
 coin_value = null
 
 [node name="Coin6" parent="." unique_id=1784379701 instance=ExtResource("4_lbhrr")]
-position = Vector2(397, 49.999992)
+position = Vector2(383, 149)
 scale = Vector2(1.76, 1.7600024)
 coin_value = null
 
 [node name="Coin7" parent="." unique_id=1438648360 instance=ExtResource("4_lbhrr")]
-position = Vector2(494, 134)
+position = Vector2(440, 148)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="EnemyRange" type="CharacterBody2D" parent="." unique_id=855261032]
+position = Vector2(755, 137)
+scale = Vector2(2.0271578, 1.9343369)
+script = SubResource("GDScript_kvuet")
+shooting_cooldown = 5.0
+bullet_scene = ExtResource("12_kvuet")
+shoot_sound = ExtResource("14_trtic")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="EnemyRange" unique_id=334710644]
+position = Vector2(0.2933731, -0.02048111)
+scale = Vector2(0.97555226, 1.0017067)
+sprite_frames = SubResource("SpriteFrames_pl11u")
+autoplay = "default"
+frame = 5
+frame_progress = 0.9867303
+
+[node name="ShootTimer" type="Timer" parent="EnemyRange" unique_id=1702728696]
+wait_time = 4.631
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="EnemyRange" unique_id=1733213722]
+position = Vector2(0, 6)
+shape = SubResource("CircleShape2D_bhx41")
+
+[node name="RayCast2D" type="RayCast2D" parent="EnemyRange" unique_id=1586645411]
+position = Vector2(-1.8827255e-05, 1.5051203)
+target_position = Vector2(0, 250)
+
+[node name="Muzzle" type="Marker2D" parent="EnemyRange" unique_id=165345571]
+position = Vector2(1.4543533e-05, -3.6188102)
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="EnemyRange" unique_id=717035486]
+visible = false
+stream = ExtResource("14_trtic")
+
+[node name="Coin8" parent="." unique_id=380744678 instance=ExtResource("4_lbhrr")]
+position = Vector2(244, 149)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin9" parent="." unique_id=506634660 instance=ExtResource("4_lbhrr")]
+position = Vector2(401, 51.999985)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin10" parent="." unique_id=809964526 instance=ExtResource("4_lbhrr")]
+position = Vector2(332, 51)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin11" parent="." unique_id=92914995 instance=ExtResource("4_lbhrr")]
+position = Vector2(536, 51.999996)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin12" parent="." unique_id=1642619523 instance=ExtResource("4_lbhrr")]
+position = Vector2(651, 51)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin13" parent="." unique_id=708557627 instance=ExtResource("4_lbhrr")]
+position = Vector2(745, 50)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin14" parent="." unique_id=1634145838 instance=ExtResource("4_lbhrr")]
+position = Vector2(838, 50)
+scale = Vector2(1.76, 1.7600024)
+coin_value = null
+
+[node name="Coin15" parent="." unique_id=810559306 instance=ExtResource("4_lbhrr")]
+position = Vector2(921, 50)
 scale = Vector2(1.76, 1.7600024)
 coin_value = null
 

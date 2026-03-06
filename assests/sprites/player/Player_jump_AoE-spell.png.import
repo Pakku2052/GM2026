@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://5ee8dma8sak8"
-path="res://.godot/imported/Player_sneak.png-f65c027f9b0cbbfe3c8921dc65e55a23.ctex"
+uid="uid://bjiknursi73cd"
+path="res://.godot/imported/Player_jump_AoE-spell.png-40c15e36b7cb42006d69149f9b6a7804.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assests/sprites/Neuer Player/Player_sneak.png"
-dest_files=["res://.godot/imported/Player_sneak.png-f65c027f9b0cbbfe3c8921dc65e55a23.ctex"]
+source_file="res://assests/sprites/player/Player_jump_AoE-spell.png"
+dest_files=["res://.godot/imported/Player_jump_AoE-spell.png-40c15e36b7cb42006d69149f9b6a7804.ctex"]
 
 [params]
 
