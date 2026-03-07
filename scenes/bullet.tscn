@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://cjvwkf2bmsdvc"]
+
+[ext_resource type="Texture2D" uid="uid://rqs3xjpo5qx2" path="res://assests/sprites/—Pngtree—one isolated bullet copy space_14374723.png" id="1_mkf8s"]
+
+[sub_resource type="GDScript" id="GDScript_h1aey"]
+script/source = "extends Area2D
+
+@export var speed := 400.0
+@export var damage := 1
+
+var direction := Vector2.RIGHT
+
+func set_direction(dir: Vector2):
+	direction = dir
+	# Normale Ausrichtung ohne Drehung
+	rotation = dir.angle()
+
+func _physics_process(delta):
+	position += direction * speed * delta
+
+func _on_body_entered(body):
+	print(\"Bullet hit: \", body.name)
+	print(\"Body groups: \", body.get_groups())
+	
+	# Prüfe ob das Objekt die take_damage Funktion hat
+	if body.has_method(\"take_damage\"):
+		print(\"Calling take_damage on \", body.name)
+		body.take_damage(damage)
+	else:
+		print(body.name, \" has no take_damage method!\")
+	
+	queue_free()
+
+func _on_visible_on_screen_notifier_2d_screen_exited():
+	queue_free()
+"
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_y25gk"]
+radius = 17.702393
+height = 141.6189
+
+[node name="Bullet" type="Area2D" unique_id=488486342]
+position = Vector2(-362, -243)
+rotation = -6.2831855
+scale = Vector2(0.22595847, -0.24371313)
+collision_layer = 7
+collision_mask = 3
+script = SubResource("GDScript_h1aey")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2092628846]
+position = Vector2(56.06113, -7.0000014)
+rotation = 3.1415927
+scale = Vector2(0.08975062, 0.10174623)
+texture = ExtResource("1_mkf8s")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=827062674]
+position = Vector2(185.8748, -4.1031957)
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_y25gk")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
