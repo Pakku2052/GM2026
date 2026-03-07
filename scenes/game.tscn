@@ -1206,6 +1206,8 @@ collision_mask = 7
 position = Vector2(1051, 134)
 scale = Vector2(2.0271578, 1.9343369)
 script = SubResource("GDScript_264po")
+hit_sound = ExtResource("14_ir15t")
+death_sound = ExtResource("15_rysoc")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="PatrolEnemy" unique_id=1096102935]
 position = Vector2(0.4933014, 0.516973)
