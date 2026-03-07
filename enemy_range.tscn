@@ -129,21 +129,36 @@ func take_damage(damage_amount: int = 1):
 		die()
 
 func die():
+	if is_dead:
+		return
+	
 	is_dead = true
 	velocity = Vector2.ZERO
 	
 	# Todessound abspielen
 	play_sound(death_sound)
 	
-	animated_sprite.play(\"death\")
+	# Animation spielen
+	if animated_sprite and animated_sprite.sprite_frames.has_animation(\"death\"):
+		animated_sprite.play(\"death\")
+	else:
+		# Wenn keine Death-Animation, einfach verschwinden lassen
+		visible = false
+	
 	enemy_died.emit()
 	
 	# Disable collision
 	set_collision_layer_value(1, false)
 	set_collision_mask_value(1, false)
 	
-	# Wait for death animation to finish then remove
-	await animated_sprite.animation_finished
+	# Warte auf die Death-Animation (falls vorhanden)
+	if animated_sprite and animated_sprite.sprite_frames.has_animation(\"death\"):
+		await animated_sprite.animation_finished
+	else:
+		# Wenn keine Animation, warte kurz damit der Sound abgespielt werden kann
+		await get_tree().create_timer(0.5).timeout
+	
+	# Jetzt erst entfernen
 	queue_free()
 
 # Hilfsfunktion zum Abspielen von Sounds
@@ -224,7 +239,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_pl11u")
 }],
-"loop": false,
+"loop": true,
 "name": &"death",
 "speed": 1.0
 }, {

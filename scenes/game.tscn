@@ -419,7 +419,7 @@ data = PackedByteArray("SUQzAwAAAABILlRZRVIAAAAGAAAAMjAxNABUREFUAAAABgAAADEzMDMA
 script = SubResource("GDScript_dinhu")
 
 [node name="Player" parent="." unique_id=1725467600 groups=["player"] instance=ExtResource("1_uwrxv")]
-position = Vector2(938.99994, 129)
+position = Vector2(241.00006, 129)
 scale = Vector2(0.07311067, 0.075248994)
 
 [node name="Camera2D" type="Camera2D" parent="Player" unique_id=113588422]
@@ -587,7 +587,8 @@ collision_layer = 7
 collision_mask = 7
 
 [node name="PatrolEnemy" parent="." unique_id=627887125 instance=ExtResource("13_ssvqc")]
-position = Vector2(1044, 132)
+position = Vector2(1040, 119)
+scale = Vector2(4.633172, 4.3627853)
 hit_sound = SubResource("AudioStreamMP3_ssvqc")
 death_sound = SubResource("AudioStreamMP3_264po")
 
@@ -597,8 +598,8 @@ collision_layer = 7
 collision_mask = 7
 
 [node name="EnemyRange" parent="." unique_id=1859135300 instance=ExtResource("16_rysoc")]
-position = Vector2(620, 141)
-scale = Vector2(1.8800099, 1.6000025)
+position = Vector2(625, 123)
+scale = Vector2(3.9900756, 3.3280706)
 shooting_cooldown = 5.0
 bullet_scene = ExtResource("12_kvuet")
 shoot_sound = ExtResource("18_264po")

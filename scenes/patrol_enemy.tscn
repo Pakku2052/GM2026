@@ -169,9 +169,9 @@ func play_sound(sound: AudioStream):
 	audio_player.play()
 "
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_w8gn5"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_j5dlp"]
 atlas = ExtResource("3_w8gn5")
-region = Rect2(48, 54, 24, 18)
+region = Rect2(48, 48, 24, 24)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_45rx1"]
 atlas = ExtResource("4_j5dlp")
@@ -229,7 +229,7 @@ region = Rect2(72, 48, 24, 24)
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_w8gn5")
+"texture": SubResource("AtlasTexture_j5dlp")
 }],
 "loop": true,
 "name": &"death",
@@ -289,7 +289,7 @@ animations = [{
 size = Vector2(20, 12.407352)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ssvqc"]
-radius = 9.386989
+radius = 11.839236
 
 [node name="PatrolEnemy" type="CharacterBody2D" unique_id=627887125]
 scale = Vector2(2.0271578, 1.9343369)
@@ -298,15 +298,15 @@ hit_sound = ExtResource("1_52p2j")
 death_sound = ExtResource("2_j5dlp")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1172127562]
-position = Vector2(0.4933014, 0.516973)
+position = Vector2(0, -2.584865)
 sprite_frames = SubResource("SpriteFrames_7025r")
-animation = &"idle"
+animation = &"death"
 autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=701266027]
 light_mask = 7
 visibility_layer = 7
-position = Vector2(0.49328613, 5.6867065)
+position = Vector2(0, 3.101838)
 shape = SubResource("RectangleShape2D_ssvqc")
 
 [node name="HitArea" type="Area2D" parent="." unique_id=2001778657]
@@ -314,5 +314,8 @@ collision_layer = 0
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea" unique_id=11878710]
-position = Vector2(0.4933015, 6.203676)
+visible = false
+position = Vector2(0, 4.135784)
 shape = SubResource("CircleShape2D_ssvqc")
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=1174724070]
