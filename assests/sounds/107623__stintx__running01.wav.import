@@ -3,12 +3,12 @@
 importer="wav"
 type="AudioStreamWAV"
 uid="uid://bp0n6ar01cath"
-path="res://.godot/imported/107623__stintx__running01.wav-396ef84fa03ab030921a2e927073557f.sample"
+path="res://.godot/imported/107623__stintx__running01.wav-f92e9b92b3aedc519ff13baadf413dd7.sample"
 
 [deps]
 
-source_file="res://scenes/107623__stintx__running01.wav"
-dest_files=["res://.godot/imported/107623__stintx__running01.wav-396ef84fa03ab030921a2e927073557f.sample"]
+source_file="res://assests/sounds/107623__stintx__running01.wav"
+dest_files=["res://.godot/imported/107623__stintx__running01.wav-f92e9b92b3aedc519ff13baadf413dd7.sample"]
 
 [params]
 

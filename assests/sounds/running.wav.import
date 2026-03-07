@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://vq0m3xm6fg0"
-path="res://.godot/imported/effort.wav-dac3380a0156770fc3c1057c2f3efc43.sample"
+uid="uid://bw1idc6td8534"
+path="res://.godot/imported/running.wav-1402f9899c90e6743008a1136175a32f.sample"
 
 [deps]
 
-source_file="res://scenes/effort.wav"
-dest_files=["res://.godot/imported/effort.wav-dac3380a0156770fc3c1057c2f3efc43.sample"]
+source_file="res://assests/sounds/running.wav"
+dest_files=["res://.godot/imported/running.wav-1402f9899c90e6743008a1136175a32f.sample"]
 
 [params]
 

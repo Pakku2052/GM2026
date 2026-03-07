@@ -2,13 +2,13 @@
 
 importer="wav"
 type="AudioStreamWAV"
-uid="uid://bnohl4x4mcrds"
-path="res://.godot/imported/melee.wav-c64ed0ccdb84b4f59c21bd047a3d0815.sample"
+uid="uid://vq0m3xm6fg0"
+path="res://.godot/imported/effort.wav-e2d8f844496d8f63f396320d5f6ad02a.sample"
 
 [deps]
 
-source_file="res://scenes/melee.wav"
-dest_files=["res://.godot/imported/melee.wav-c64ed0ccdb84b4f59c21bd047a3d0815.sample"]
+source_file="res://assests/sounds/effort.wav"
+dest_files=["res://.godot/imported/effort.wav-e2d8f844496d8f63f396320d5f6ad02a.sample"]
 
 [params]
 
