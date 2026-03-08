@@ -1,0 +1,107 @@
+[gd_scene format=3 uid="uid://bhm3h2s33e2t7"]
+
+[ext_resource type="Script" uid="uid://dugxf13fmp36y" path="res://scripts/main_menu.gd" id="1_ekxnf"]
+[ext_resource type="Texture2D" uid="uid://c8ya3lhq8b2nt" path="res://assests/sprites/Image.png" id="3_bqqt6"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ekxnf"]
+texture = ExtResource("3_bqqt6")
+expand_margin_left = 500.0
+expand_margin_top = 200.0
+expand_margin_right = 306.0
+expand_margin_bottom = 400.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+modulate_color = Color(0.96978754, 0.85206634, 0.78761053, 1)
+
+[sub_resource type="FontFile" id="FontFile_0qop8"]
+cache/0/variation_coordinates = {}
+cache/0/face_index = 0
+cache/0/embolden = 0.0
+cache/0/transform = Transform2D(1, 0, 0, 1, 0, 0)
+cache/0/spacing_top = 0
+cache/0/spacing_bottom = 0
+cache/0/spacing_space = 0
+cache/0/spacing_glyph = 0
+cache/0/baseline_offset = 0.0
+cache/0/16/0/ascent = 0.0
+cache/0/16/0/descent = 0.0
+cache/0/16/0/underline_position = 0.0
+cache/0/16/0/underline_thickness = 0.0
+cache/0/16/0/scale = 1.0
+cache/0/40/0/ascent = 0.0
+cache/0/40/0/descent = 0.0
+cache/0/40/0/underline_position = 0.0
+cache/0/40/0/underline_thickness = 0.0
+cache/0/40/0/scale = 1.0
+
+[node name="MainMenu" type="Control" unique_id=887213615]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 1.5
+offset_right = 1.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+script = ExtResource("1_ekxnf")
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=218942358]
+layout_mode = 1
+offset_left = -574.5
+offset_top = -332.0
+offset_right = -574.5
+offset_bottom = -332.0
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=669508252]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -313.5
+offset_top = -176.0
+offset_right = 442.5
+offset_bottom = 200.5
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_ekxnf")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1588746552]
+layout_mode = 2
+
+[node name="Playbutton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=899220588]
+process_mode = 3
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_fonts/font = SubResource("FontFile_0qop8")
+theme_override_font_sizes/font_size = 40
+text = "Start"
+
+[node name="Status" type="Button" parent="PanelContainer/VBoxContainer" unique_id=156717534]
+process_mode = 3
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 40
+text = "Highscore"
+
+[node name="Setting" type="Button" parent="PanelContainer/VBoxContainer" unique_id=297186474]
+process_mode = 3
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 40
+text = "Setting"
+
+[node name="Exit" type="Button" parent="PanelContainer/VBoxContainer" unique_id=146849087]
+process_mode = 3
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 40
+text = "Exit"
+
+[connection signal="pressed" from="PanelContainer/VBoxContainer/Playbutton" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="PanelContainer/VBoxContainer/Exit" to="." method="_on_exit_pressed"]
