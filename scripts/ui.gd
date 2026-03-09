@@ -136,22 +136,9 @@ func _on_player_died():
 		animated_sprite.visible = true
 		if animated_sprite.sprite_frames and animated_sprite.sprite_frames.has_animation("game_over"):
 			animated_sprite.play("game_over")
-		else:
-			show_game_over_text()
-	else:
-		show_game_over_text()
 
-# Einfache Game Over Anzeige
-func show_game_over_text():
-	var game_over = Label.new()
-	game_over.text = "GAME OVER"
-	game_over.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	game_over.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	game_over.add_theme_font_size_override("font_size", 48)
-	game_over.modulate = Color.RED
-	game_over.position = Vector2(300, 200)  # Anpassen an deine Bildschirmgröße
-	add_child(game_over)
+
+
 	
 	# Nach 3 Sekunden verschwinden lassen
 	await get_tree().create_timer(3.0).timeout
-	game_over.queue_free()
