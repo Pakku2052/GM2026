@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://g60n6ekguivl"]
 
-[ext_resource type="Script" uid="uid://bq2kkyld4em8v" path="res://scripts/pause_menu.gd" id="1_hdmo1"]
+[ext_resource type="Script" uid="uid://behug2uku1e6x" path="res://scripts/pause_menu.gd" id="1_hdmo1"]
 [ext_resource type="Texture2D" uid="uid://c8ya3lhq8b2nt" path="res://assests/sprites/Image.png" id="2_myx47"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_myx47"]

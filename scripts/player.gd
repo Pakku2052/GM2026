@@ -1,7 +1,7 @@
 extends CharacterBody2D
 
 const SPEED = 130.0
-const JUMP_VELOCITY = -380.0
+const JUMP_VELOCITY = -580.0
 
 @onready var animated_sprite = $AnimatedSprite2D
 @onready var collision_idle = $CollisionIdle   # Normale Collision

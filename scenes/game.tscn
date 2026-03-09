@@ -18,79 +18,7 @@
 [ext_resource type="AudioStream" uid="uid://bdavoh0gi0w11" path="res://scenes/hissy-monster-sound_z1fbwsvu.mp3" id="15_rysoc"]
 [ext_resource type="PackedScene" uid="uid://bq0vyqntkjp00" path="res://scenes/heal_item.tscn" id="16_ca42v"]
 [ext_resource type="Texture2D" uid="uid://cmrlet78rgkyj" path="res://assests/sprites/slime_purple.png" id="18_ssvqc"]
-
-[sub_resource type="GDScript" id="GDScript_dinhu"]
-resource_name = "SoundManager"
-script/source = "extends Node
-
-# Signale für Event-basierte Sounds (optional)
-signal coin_collected
-
-# Referenzen auf Sound-Streams
-@export var coin_sound: AudioStream
-@export var jump_sound: AudioStream
-@export var death_sound: AudioStream
-@export var background_music: AudioStream
-
-# Audio-Player für verschiedene Sound-Typen
-var sfx_player: AudioStreamPlayer
-var music_player: AudioStreamPlayer
-
-func _ready():
-	# SFX Player für Sound-Effekte
-	sfx_player = AudioStreamPlayer.new()
-	sfx_player.name = \"SFXPlayer\"
-	sfx_player.volume_db = -5.0  # Leiser als Musik
-	add_child(sfx_player)
-	
-	# Music Player für Hintergrundmusik
-	music_player = AudioStreamPlayer.new()
-	music_player.name = \"MusicPlayer\"
-	music_player.volume_db = -10.0
-	add_child(music_player)
-	
-	# Starte Hintergrundmusik falls vorhanden
-	if background_music:
-		play_background_music()
-
-func play_coin_sound():
-	play_sound(coin_sound)
-	emit_signal(\"coin_collected\")
-
-func play_jump_sound():
-	play_sound(jump_sound)
-
-func play_death_sound():
-	play_sound(death_sound)
-
-func play_sound(sound_stream: AudioStream):
-	if sound_stream and sfx_player:
-		sfx_player.stream = sound_stream
-		sfx_player.play()
-	elif sound_stream:
-		# Fallback: Temporären Player erstellen falls Hauptplayer belegt ist
-		var temp_player = AudioStreamPlayer.new()
-		temp_player.stream = sound_stream
-		temp_player.volume_db = -5.0
-		temp_player.finished.connect(temp_player.queue_free)
-		add_child(temp_player)
-		temp_player.play()
-
-func play_background_music():
-	if background_music and music_player:
-		music_player.stream = background_music
-		music_player.play()
-
-func stop_background_music():
-	if music_player:
-		music_player.stop()
-
-# Optional: Lautstärke anpassen
-func set_sfx_volume(volume_db: float):
-	sfx_player.volume_db = volume_db
-
-func set_music_volume(volume_db: float):
-	music_player.volume_db = volume_db"
+[ext_resource type="PackedScene" uid="uid://g60n6ekguivl" path="res://scenes/pause_menu.tscn" id="19_264po"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yqjtg"]
 texture = ExtResource("2_yqjtg")
@@ -942,7 +870,6 @@ size = Vector2(20, 12.407352)
 radius = 9.386989
 
 [node name="game" type="Node2D" unique_id=1135385570]
-script = SubResource("GDScript_dinhu")
 
 [node name="Player" parent="." unique_id=1725467600 groups=["player"] instance=ExtResource("1_uwrxv")]
 position = Vector2(293, 34)
@@ -1233,6 +1160,14 @@ shape = SubResource("CircleShape2D_ssvqc")
 position = Vector2(1387, 151)
 collision_layer = 7
 collision_mask = 7
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1476675075]
+
+[node name="PauseMenu" parent="CanvasLayer" unique_id=541314098 instance=ExtResource("19_264po")]
+offset_left = 120.0
+offset_top = 107.0
+offset_right = 136.0
+offset_bottom = 34.0
 
 [connection signal="coins_updated" from="Player" to="UI" method="_on_player_coins_updated"]
 [connection signal="pressed" from="DeathScreen/RestartButton" to="DeathScreen" method="_on_restart_button_pressed"]
