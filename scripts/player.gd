@@ -17,7 +17,7 @@ const JUMP_VELOCITY = -380.0
 # Health Variablen
 var health := 5
 var max_health := 5
-var is_invincible := false
+var is_invincible := true
 var is_dead := false
 
 var coins_collected := 0
@@ -340,8 +340,7 @@ func take_damage(damage_amount: int = 1):
 	
 	health_updated.emit(health)
 	
-	if animated_sprite.sprite_frames.has_animation("hit"):
-		animated_sprite.play("hit")
+	
 	
 	is_invincible = true
 	if invincibility_timer:
