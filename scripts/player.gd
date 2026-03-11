@@ -2,7 +2,7 @@ extends CharacterBody2D
 
 const SPEED = 130.0
 const JUMP_VELOCITY = -450.0
-
+#test 
 @onready var animated_sprite = $AnimatedSprite2D
 @onready var collision_idle = $CollisionIdle   # Normale Collision
 @onready var collision_small = $CollisionSneak # Eine Collision für Sneak UND Roll
