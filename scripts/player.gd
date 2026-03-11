@@ -454,3 +454,7 @@ func collect_coin(coin_value: int = 1):
 func reset_coins():
 	coins_collected = 0
 	coins_updated.emit(coins_collected)
+
+
+func _on_menu_button_pressed() -> void:
+	pass # Replace with function body.

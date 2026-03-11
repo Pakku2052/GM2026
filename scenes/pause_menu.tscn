@@ -1,76 +1,98 @@
 [gd_scene format=3 uid="uid://g60n6ekguivl"]
 
-[ext_resource type="Script" uid="uid://behug2uku1e6x" path="res://scripts/pause_menu.gd" id="1_hdmo1"]
-[ext_resource type="Texture2D" uid="uid://c8ya3lhq8b2nt" path="res://assests/sprites/Image.png" id="2_myx47"]
+[ext_resource type="Script" uid="uid://d2d4wwb6bcoa1" path="res://scenes/pause_menu.gd" id="1_n87rw"]
+[ext_resource type="Texture2D" uid="uid://ddf414r5l8bho" path="res://assests/sprites/mainimage.png" id="2_myx47"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_myx47"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_myx47"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_kukqi"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_kukqi"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_5d2l8"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5d2l8"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0.5)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7l7mv"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_7l7mv"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
 
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_v4r4p"]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_v4r4p"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
 
-[node name="PauseMenu" type="Control" unique_id=541314098]
-process_mode = 1
-layout_mode = 3
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 251.0
-offset_top = 140.0
-offset_right = 258.0
-offset_bottom = 143.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("1_hdmo1")
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1s2dm"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0.5)
 
-[node name="Image" type="Sprite2D" parent="." unique_id=1225683910]
-position = Vector2(516.49994, 264.50003)
-scale = Vector2(0.9889323, 0.77246094)
-texture = ExtResource("2_myx47")
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_88e76"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
 
-[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1062460736]
-layout_mode = 0
-offset_left = 122.0
-offset_top = 54.0
-offset_right = 636.0
-offset_bottom = 416.0
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_knqa7"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=746997872]
-clip_contents = true
-layout_direction = 1
-layout_mode = 2
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_71k7c"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
 
-[node name="Resume" type="Button" parent="PanelContainer/VBoxContainer" unique_id=113728893]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cmnsq"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0.5)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ofnjo"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1rgno"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
+
+[node name="PauseMenu" type="Node2D" unique_id=497492550]
 process_mode = 3
+visible = false
+script = ExtResource("1_n87rw")
+
+[node name="Menu" type="CanvasLayer" parent="." unique_id=1371435]
+process_mode = 2
+
+[node name="TextureRect" type="TextureRect" parent="Menu" unique_id=507943035]
+offset_right = 1147.0
+offset_bottom = 644.0
+texture = ExtResource("2_myx47")
+expand_mode = 1
+
+[node name="Panel" type="Panel" parent="Menu" unique_id=390732208]
+offset_right = 1154.0
+offset_bottom = 650.0
+
+[node name="Buttons" type="VBoxContainer" parent="Menu/Panel" unique_id=10570881]
+layout_mode = 0
+offset_left = 349.0
+offset_top = 182.0
+offset_right = 908.0
+offset_bottom = 507.0
+
+[node name="ResumeButton" type="Button" parent="Menu/Panel/Buttons" unique_id=187164002]
+process_mode = 2
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_styles/normal = SubResource("StyleBoxEmpty_myx47")
-theme_override_styles/pressed = SubResource("StyleBoxEmpty_kukqi")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_5d2l8")
-theme_override_styles/disabled = SubResource("StyleBoxEmpty_7l7mv")
-theme_override_styles/focus = SubResource("StyleBoxEmpty_v4r4p")
+theme_override_styles/normal = SubResource("StyleBoxFlat_myx47")
+theme_override_styles/pressed_mirrored = SubResource("StyleBoxFlat_kukqi")
+theme_override_styles/hover_mirrored = SubResource("StyleBoxFlat_5d2l8")
+theme_override_styles/focus = SubResource("StyleBoxFlat_7l7mv")
 text = "Resume"
 
-[node name="Restart" type="Button" parent="PanelContainer/VBoxContainer" unique_id=543302897]
-process_mode = 3
+[node name="RestartButton" type="Button" parent="Menu/Panel/Buttons" unique_id=1623081668]
+process_mode = 2
 layout_mode = 2
 size_flags_vertical = 3
-text = "Restart
-"
+theme_override_styles/normal = SubResource("StyleBoxFlat_v4r4p")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_1s2dm")
+theme_override_styles/hover = SubResource("StyleBoxFlat_88e76")
+theme_override_styles/focus = SubResource("StyleBoxFlat_knqa7")
+text = "Restart"
 
-[node name="Quit" type="Button" parent="PanelContainer/VBoxContainer" unique_id=247354282]
-process_mode = 3
+[node name="QuitButton" type="Button" parent="Menu/Panel/Buttons" unique_id=115424188]
+process_mode = 2
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_styles/normal = SubResource("StyleBoxFlat_71k7c")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_cmnsq")
+theme_override_styles/hover = SubResource("StyleBoxFlat_ofnjo")
+theme_override_styles/focus = SubResource("StyleBoxFlat_1rgno")
 text = "Quit"
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="PanelContainer/VBoxContainer" unique_id=838929130]
-root_node = NodePath("../../..")
-
-[connection signal="pressed" from="PanelContainer/VBoxContainer/Resume" to="." method="_on_resume_pressed"]
-[connection signal="pressed" from="PanelContainer/VBoxContainer/Restart" to="." method="_on_restart_pressed"]
-[connection signal="pressed" from="PanelContainer/VBoxContainer/Quit" to="." method="_on_quit_pressed"]
+[connection signal="pressed" from="Menu/Panel/Buttons/ResumeButton" to="." method="_on_resume_button_pressed"]
+[connection signal="pressed" from="Menu/Panel/Buttons/RestartButton" to="." method="_on_restart_button_pressed"]
+[connection signal="pressed" from="Menu/Panel/Buttons/QuitButton" to="." method="_on_quit_button_pressed"]
