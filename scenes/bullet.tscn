@@ -13,54 +13,53 @@ script/source = "extends Area2D
 @export var damage := 1
 
 var direction := Vector2.RIGHT
-var shooter: Object  # Geändert von Node zu Object
+var shooter: Node  # Wieder zu Node geändert (Object ist zu allgemein)
 
 func set_direction(dir: Vector2):
 	direction = dir
-	# Normale Ausrichtung ohne Drehungen
+	# Rotation der Kugel in Flugrichtung
 	rotation = dir.angle()
 
-# Setzt den Schützen
 func set_shooter(shooter_node):
 	shooter = shooter_node
+	# Optional: Kugel zu einer Gruppe hinzufügen, um Friendly Fire zu verhindern
+	if shooter and shooter.is_in_group(\"enemy\"):
+		add_to_group(\"enemy_bullet\")
+	elif shooter and shooter.is_in_group(\"player\"):
+		add_to_group(\"player_bullet\")
 
 func _physics_process(delta):
 	position += direction * speed * delta
 
 func _on_body_entered(body):
+	# Debug
 	print(\"Bullet hit: \", body.name)
-	print(\"Body groups: \", body.get_groups())
 	
-	# Prüfe ob das getroffene Objekt der Schütze ist
+	# Verhindere, dass die Kugel den Schützen trifft
 	if shooter and body == shooter:
-		print(\"Bullet hit shooter - ignoring\")
-		return  # Schütze ignoriert
+		return
 	
-	# Prüfe ob der Schütze ein Gegner ist und das getroffene Objekt auch
+	# Friendly Fire verhindern
 	if shooter and shooter.is_in_group(\"enemy\") and body.is_in_group(\"enemy\"):
-		print(\"Bullet hit another enemy - ignoring (friendly fire off)\")
-		return  # Friendly Fire verhindern
+		return
+	if shooter and shooter.is_in_group(\"player\") and body.is_in_group(\"player\"):
+		return
 	
-	# Prüfe ob das Objekt die take_damage Funktion hat
+	# Schaden zufügen, wenn möglich
 	if body.has_method(\"take_damage\"):
-		print(\"Calling take_damage on \", body.name)
 		body.take_damage(damage)
-	else:
-		print(body.name, \" has no take_damage method!\")
 	
 	queue_free()
 
 func _on_area_entered(area):
-	# Optional: Auch Areas können Schaden nehmen, wenn gewünscht
+	# Gleiche Logik für Areas
+	if shooter and area == shooter:
+		return
+	
+	if shooter and shooter.is_in_group(\"enemy\") and area.is_in_group(\"enemy\"):
+		return
+	
 	if area.has_method(\"take_damage\"):
-		# Verhindere, dass die Kugel den Schützen trifft
-		if shooter and area == shooter:
-			return
-		
-		# Verhindere Friendly Fire
-		if shooter and shooter.is_in_group(\"enemy\") and area.is_in_group(\"enemy\"):
-			return
-			
 		area.take_damage(damage)
 		queue_free()
 
@@ -121,7 +120,6 @@ scale = Vector2(1.7066962, -1.802137)
 collision_layer = 7
 collision_mask = 3
 script = SubResource("GDScript_h1aey")
-speed = 600.0
 
 [node name="Sprite2D" type="AnimatedSprite2D" parent="." unique_id=1261273047]
 modulate = Color(0.3398205, 0.22451402, 1.772873, 1)

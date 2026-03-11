@@ -1,0 +1,583 @@
+[gd_scene format=3 uid="uid://dyw6tuhh4r77q"]
+
+[ext_resource type="Texture2D" uid="uid://c0sgc325x2pwu" path="res://assests/sprites/Evil Wizard 3/Sprites/Death.png" id="1_jyhi1"]
+[ext_resource type="Texture2D" uid="uid://cedvie317oss0" path="res://assests/sprites/Evil Wizard 3/Sprites/Get hit.png" id="2_2tfd4"]
+[ext_resource type="AudioStream" uid="uid://bjl6f2mqko2db" path="res://assests/sounds/awp1.mp3" id="2_gv50v"]
+[ext_resource type="Texture2D" uid="uid://dmmmnee2riiln" path="res://assests/sprites/Evil Wizard 3/Sprites/Idle.png" id="3_8nhu1"]
+[ext_resource type="Texture2D" uid="uid://cca2n5kwbr3f6" path="res://assests/sprites/Evil Wizard 3/Sprites/Attack.png" id="4_824o7"]
+
+[sub_resource type="GDScript" id="GDScript_6cn57"]
+script/source = "extends CharacterBody2D
+
+@export var speed := 50.0
+@export var detection_range := 300.0
+@export var shooting_range := 200.0
+@export var shooting_cooldown := 1.5
+@export var bullet_scene: PackedScene
+@export var health := 3
+@export var shoot_sound: AudioStream
+@export var hit_sound: AudioStream
+@export var death_sound: AudioStream
+
+@onready var animated_sprite = $AnimatedSprite2D
+@onready var ray_cast = $RayCast2D
+@onready var shoot_timer = $ShootTimer
+@onready var muzzle = $Muzzle
+@onready var audio_player = $AudioStreamPlayer2D
+
+var player: CharacterBody2D
+var can_shoot := true
+var is_dead := false
+var last_direction := 1
+var is_shooting := false
+var current_animation := \"idle\"  # Track aktuelle Animation
+
+signal enemy_died
+
+func _ready():
+	add_to_group(\"enemy\")
+	player = get_tree().get_first_node_in_group(\"player\")
+	if not player:
+		print(\"Warning: No player found in group 'player'\")
+	
+	if shoot_timer:
+		shoot_timer.wait_time = shooting_cooldown
+		shoot_timer.timeout.connect(_on_shoot_timer_timeout)
+	
+	if ray_cast:
+		ray_cast.enabled = true
+		ray_cast.collide_with_bodies = true
+		ray_cast.collide_with_areas = false
+		ray_cast.exclude_parent = true
+		ray_cast.collision_mask = 1
+	
+	if audio_player:
+		audio_player.max_distance = 800
+		audio_player.panning_strength = 0.8
+	
+	# Startanimation
+	play_animation(\"idle\")
+
+func play_animation(anim_name: String):
+	if is_dead or not animated_sprite:
+		return
+	
+	# Nur wechseln wenn es eine andere Animation ist
+	if current_animation != anim_name:
+		if animated_sprite.sprite_frames.has_animation(anim_name):
+			animated_sprite.play(anim_name)
+			current_animation = anim_name
+		else:
+			print(\"Warning: Animation '\", anim_name, \"' not found!\")
+
+func _physics_process(delta):
+	if is_dead or not player:
+		return
+	
+	var distance_to_player = global_position.distance_to(player.global_position)
+	var direction_to_player = (player.global_position - global_position).normalized()
+	
+	# Update sprite direction
+	if direction_to_player.x != 0:
+		last_direction = sign(direction_to_player.x)
+		animated_sprite.flip_h = last_direction < 0
+	
+	# Check if player is in detection range
+	if distance_to_player <= detection_range:
+		ray_cast.target_position = to_local(player.global_position)
+		ray_cast.force_raycast_update()
+		
+		var can_see_player = not ray_cast.is_colliding() or ray_cast.get_collider() == player
+		
+		if distance_to_player <= shooting_range and can_see_player:
+			# Stop moving
+			velocity = Vector2.ZERO
+			
+			# Aim-Animation (nur wenn nicht schießt)
+			if not is_shooting:
+				play_animation(\"aim\")
+			
+			# Schießen
+			if can_shoot and not is_shooting:
+				shoot()
+		else:
+			# Move towards player
+			velocity = direction_to_player * speed
+			if not is_shooting:
+				play_animation(\"run\")
+	else:
+		# Idle
+		velocity = Vector2.ZERO
+		if not is_shooting:
+			play_animation(\"idle\")
+	
+	move_and_slide()
+
+func shoot():
+	if not bullet_scene or not muzzle:
+		print(\"Error: Bullet scene or muzzle not set!\")
+		return
+	
+	can_shoot = false
+	is_shooting = true
+	shoot_timer.start()
+	
+	# Schuss-Sound
+	play_sound(shoot_sound)
+	
+	# Schuss-Animation
+	if animated_sprite.sprite_frames.has_animation(\"shoot\"):
+		play_animation(\"shoot\")
+		# Kurz warten für die Animation
+		await get_tree().create_timer(0.2).timeout
+	else:
+		await get_tree().create_timer(0.1).timeout
+	
+	# Kugel erstellen
+	var bullet = bullet_scene.instantiate()
+	get_parent().add_child(bullet)
+	bullet.global_position = muzzle.global_position
+	
+	# Richtung zum Spieler
+	var direction = (player.global_position - muzzle.global_position).normalized()
+	bullet.set_direction(direction)
+	
+	# Schießzustand zurücksetzen
+	is_shooting = false
+	
+	# Sofort die passende Animation setzen
+	var distance = global_position.distance_to(player.global_position)
+	if distance <= detection_range:
+		if distance <= shooting_range:
+			play_animation(\"aim\")
+		else:
+			play_animation(\"run\")
+	else:
+		play_animation(\"idle\")
+
+func _on_shoot_timer_timeout():
+	can_shoot = true
+
+func take_damage(damage_amount: int = 1):
+	if is_dead:
+		return
+	
+	health -= damage_amount
+	print(\"Enemy took damage! Health: \", health)
+	
+	play_sound(hit_sound)
+	
+	# Hit-Animation
+	if animated_sprite.sprite_frames.has_animation(\"hit\"):
+		play_animation(\"hit\")
+		await animated_sprite.animation_finished
+		
+		# Nach Treffer zur richtigen Animation zurück
+		if not is_dead and player:
+			var distance = global_position.distance_to(player.global_position)
+			if distance <= detection_range:
+				if distance <= shooting_range:
+					play_animation(\"aim\")
+				else:
+					play_animation(\"run\")
+			else:
+				play_animation(\"idle\")
+	
+	if health <= 0:
+		die()
+
+func die():
+	if is_dead:
+		return
+	
+	is_dead = true
+	velocity = Vector2.ZERO
+	
+	play_sound(death_sound)
+	
+	if animated_sprite and animated_sprite.sprite_frames.has_animation(\"death\"):
+		play_animation(\"death\")
+		await animated_sprite.animation_finished
+	else:
+		visible = false
+		await get_tree().create_timer(0.5).timeout
+	
+	enemy_died.emit()
+	set_collision_layer_value(1, false)
+	set_collision_mask_value(1, false)
+	queue_free()
+
+func play_sound(sound: AudioStream):
+	if not audio_player or not sound:
+		return
+	audio_player.pitch_scale = randf_range(0.95, 1.05)
+	audio_player.stream = sound
+	audio_player.play()
+"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_rmujy"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(0, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2w8dv"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(140, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g68qd"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(280, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mmg3k"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(420, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8hl7b"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(560, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mo02p"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(700, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0efl6"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(840, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_u04du"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(980, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mpjth"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(1120, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y2th6"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(1260, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7liw7"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(1400, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wln1k"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(1540, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0tidp"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(1680, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4j84e"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(1820, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4sai6"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(1960, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2kpkp"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(2100, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q461y"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(2240, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_d6g88"]
+atlas = ExtResource("1_jyhi1")
+region = Rect2(2380, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k4nan"]
+atlas = ExtResource("2_2tfd4")
+region = Rect2(0, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8nk5q"]
+atlas = ExtResource("2_2tfd4")
+region = Rect2(140, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lf08l"]
+atlas = ExtResource("2_2tfd4")
+region = Rect2(280, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dysoh"]
+atlas = ExtResource("3_8nhu1")
+region = Rect2(0, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w64pr"]
+atlas = ExtResource("3_8nhu1")
+region = Rect2(140, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1opck"]
+atlas = ExtResource("3_8nhu1")
+region = Rect2(280, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1l8um"]
+atlas = ExtResource("3_8nhu1")
+region = Rect2(420, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sss4u"]
+atlas = ExtResource("3_8nhu1")
+region = Rect2(560, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m0eem"]
+atlas = ExtResource("3_8nhu1")
+region = Rect2(700, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_utege"]
+atlas = ExtResource("3_8nhu1")
+region = Rect2(840, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gyfii"]
+atlas = ExtResource("3_8nhu1")
+region = Rect2(980, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3d5uk"]
+atlas = ExtResource("3_8nhu1")
+region = Rect2(1120, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_umhev"]
+atlas = ExtResource("3_8nhu1")
+region = Rect2(1260, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6pkgm"]
+atlas = ExtResource("4_824o7")
+region = Rect2(0, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_eohpa"]
+atlas = ExtResource("4_824o7")
+region = Rect2(140, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h1ld6"]
+atlas = ExtResource("4_824o7")
+region = Rect2(280, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dodv3"]
+atlas = ExtResource("4_824o7")
+region = Rect2(420, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v3x26"]
+atlas = ExtResource("4_824o7")
+region = Rect2(560, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_er6xn"]
+atlas = ExtResource("4_824o7")
+region = Rect2(700, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ljds0"]
+atlas = ExtResource("4_824o7")
+region = Rect2(840, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wk6q3"]
+atlas = ExtResource("4_824o7")
+region = Rect2(980, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aqkhg"]
+atlas = ExtResource("4_824o7")
+region = Rect2(1120, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nma3s"]
+atlas = ExtResource("4_824o7")
+region = Rect2(1260, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cde0a"]
+atlas = ExtResource("4_824o7")
+region = Rect2(1400, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f64md"]
+atlas = ExtResource("4_824o7")
+region = Rect2(1540, 0, 140, 140)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_b80le"]
+atlas = ExtResource("4_824o7")
+region = Rect2(1680, 0, 140, 140)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_jyhi1"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rmujy")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2w8dv")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g68qd")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mmg3k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8hl7b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mo02p")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0efl6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_u04du")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mpjth")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_y2th6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7liw7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wln1k")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0tidp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4j84e")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4sai6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2kpkp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q461y")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_d6g88")
+}],
+"loop": false,
+"name": &"death",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_k4nan")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8nk5q")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lf08l")
+}],
+"loop": false,
+"name": &"hit",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dysoh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_w64pr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1opck")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1l8um")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sss4u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0eem")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_utege")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_gyfii")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3d5uk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_umhev")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6pkgm")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_eohpa")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h1ld6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dodv3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v3x26")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_er6xn")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ljds0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wk6q3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aqkhg")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nma3s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cde0a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f64md")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_b80le")
+}],
+"loop": false,
+"name": &"shoot",
+"speed": 22.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lf08l"]
+size = Vector2(26.94376, 55.0816)
+
+[node name="EnemyRange" type="CharacterBody2D" unique_id=1859135300]
+position = Vector2(17, 0)
+scale = Vector2(-1.0392014, 1.0725971)
+script = SubResource("GDScript_6cn57")
+shoot_sound = ExtResource("2_gv50v")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=618054722]
+position = Vector2(0.59210014, 3)
+scale = Vector2(-1.0566816, 0.99628407)
+sprite_frames = SubResource("SpriteFrames_jyhi1")
+animation = &"death"
+autoplay = "idle"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2003799146]
+position = Vector2(-2.886837, 3.7292676)
+scale = Vector2(1, 1.0000001)
+shape = SubResource("RectangleShape2D_lf08l")
+
+[node name="RayCast2D" type="RayCast2D" parent="." unique_id=33253067]
+position = Vector2(-0.9622779, 1.8646317)
+scale = Vector2(2.954043, 5.7239757)
+target_position = Vector2(0, 250)
+
+[node name="Muzzle" type="Marker2D" parent="." unique_id=1642987854]
+position = Vector2(-2.8868322, -19.578644)
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=412651]
+visible = false
+stream = ExtResource("2_gv50v")
+
+[node name="ShootTimer" type="Timer" parent="." unique_id=1698202349]
+wait_time = 4.631

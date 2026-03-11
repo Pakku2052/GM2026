@@ -48,6 +48,8 @@ func _on_body_entered(body):
 size = Vector2(19, 13)
 
 [node name="HealItem" type="Area2D" unique_id=2132522895]
+collision_layer = 7
+collision_mask = 7
 script = SubResource("GDScript_2n0gh")
 pickup_sound = ExtResource("1_v30yx")
 

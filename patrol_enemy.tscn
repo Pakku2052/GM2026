@@ -392,10 +392,10 @@ animations = [{
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_q1714"]
-radius = 14.000371
+radius = 22.022715
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_x8xim"]
-radius = 15.0
+radius = 24.020824
 
 [node name="PatrolEnemy" type="CharacterBody2D" unique_id=1592652767]
 script = SubResource("GDScript_e1ywl")
@@ -404,8 +404,8 @@ death_sound = ExtResource("2_6vpow")
 touch_sound = ExtResource("1_7i1na")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=439492140]
-position = Vector2(7.8766785, 3.1292427)
-scale = Vector2(0.53253466, 0.5352888)
+position = Vector2(25.376678, -3.8707573)
+scale = Vector2(0.71482635, 0.7540389)
 sprite_frames = SubResource("SpriteFrames_7i1na")
 animation = &"idle"
 autoplay = "idle"
@@ -414,7 +414,7 @@ frame_progress = 0.09848384
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=645029458]
 light_mask = 7
 visibility_layer = 7
-position = Vector2(8, 3.101838)
+position = Vector2(26, -1)
 shape = SubResource("CircleShape2D_q1714")
 
 [node name="HitArea" type="Area2D" parent="." unique_id=329060132]
@@ -422,7 +422,7 @@ collision_layer = 0
 collision_mask = 2
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea" unique_id=1973987132]
-position = Vector2(8, 4)
+position = Vector2(26, 0)
 shape = SubResource("CircleShape2D_x8xim")
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=2104100322]
