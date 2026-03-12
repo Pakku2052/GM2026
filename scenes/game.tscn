@@ -9,16 +9,17 @@
 
 [ext_resource type="Script" uid="uid://w8wx0sy43e5u" path="res://scripts/death_screen.gd" id="6_p57ef"]
 [ext_resource type="FontFile" uid="uid://bdhyns708bj2r" path="res://assests/fonts/PixelOperator8-Bold.ttf" id="7_u5sy4"]
-[ext_resource type="Script" uid="uid://0qclv8n8kwtx" path="res://scripts/ui.gd" id="8_0tnpc"]
+[ext_resource type="Script" path="res://scripts/ui.gd" id="8_0tnpc"]
 
-[ext_resource type="FontFile" uid="uid://bdhyns708bj2r" path="res://assests/fonts/PixelOperator8-Bold.ttf" id="7_u5sy4"]
-[ext_resource type="Script" path="res://scenes/ui.gd" id="8_0tnpc"]
+
 
 [ext_resource type="FontFile" uid="uid://chi4qlaayffvb" path="res://assests/fonts/PixelOperator8.ttf" id="9_vtaks"]
 [ext_resource type="Texture2D" uid="uid://bsm80m33k507x" path="res://assests/sprites/coin.png" id="10_vtaks"]
 [ext_resource type="AudioStream" uid="uid://cox7sagtyl7ic" path="res://assests/music/mainTheme.wav" id="12_37s47"]
 [ext_resource type="PackedScene" uid="uid://d4njrsdaw4ism" path="res://scenes/patrol_enemy.tscn" id="13_ssvqc"]
 [ext_resource type="PackedScene" uid="uid://bq0vyqntkjp00" path="res://scenes/heal_item.tscn" id="16_ca42v"]
+[ext_resource type="Texture2D" uid="uid://cmrlet78rgkyj" path="res://assests/sprites/slime_purple.png" id="18_ssvqc"]
+[ext_resource type="PackedScene" uid="uid://g60n6ekguivl" path="res://scenes/pause_menu.tscn" id="19_264po"]
 
 [ext_resource type="PackedScene" uid="uid://dyw6tuhh4r77q" path="res://enemy_range.tscn" id="16_rysoc"]
 [ext_resource type="PackedScene" uid="uid://b78ybkuryvay8" path="res://scenes/torch.tscn" id="20_1kice"]
@@ -1465,8 +1466,6 @@ texture = ExtResource("2_264po")
 62:60/0 = 0
 56:61/0 = 0
 
-[ext_resource type="Texture2D" uid="uid://cmrlet78rgkyj" path="res://assests/sprites/slime_purple.png" id="18_ssvqc"]
-[ext_resource type="PackedScene" uid="uid://g60n6ekguivl" path="res://scenes/pause_menu.tscn" id="19_264po"]
 
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_yqjtg"]

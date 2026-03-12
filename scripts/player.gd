@@ -5,7 +5,7 @@ const SPEED = 130.0
 const JUMP_VELOCITY = -450.0
 #test 
 
-const JUMP_VELOCITY = -580.0
+
 
 
 @onready var animated_sprite = $AnimatedSprite2D
