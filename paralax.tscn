@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://dr62hvh4taehl"]
+
+[ext_resource type="Texture2D" uid="uid://bxhtae0sj116w" path="res://assests/sprites/newWorld/background/background_layer_1.png" id="1_xjj5k"]
+[ext_resource type="Texture2D" uid="uid://bseeqv1x6w78" path="res://assests/sprites/newWorld/background/background_layer_3.png" id="2_eq4hb"]
+[ext_resource type="Texture2D" uid="uid://fjyjl3cug16e" path="res://assests/sprites/newWorld/background/background_layer_2.png" id="3_sv663"]
+
+[node name="Paralax" type="ParallaxBackground" unique_id=364700966]
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="." unique_id=1928899813]
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxLayer" unique_id=1802759959]
+texture = ExtResource("1_xjj5k")
+
+[node name="ParallaxLayer2" type="ParallaxLayer" parent="." unique_id=924156802]
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxLayer2" unique_id=50107294]
+texture = ExtResource("2_eq4hb")
+
+[node name="ParallaxLayer3" type="ParallaxLayer" parent="." unique_id=1451717891]
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxLayer3" unique_id=209493632]
+texture = ExtResource("3_sv663")

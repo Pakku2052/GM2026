@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bifrwn534u6n7"]
+
+[ext_resource type="Script" uid="uid://dgnj2dljaaqyw" path="res://bullet_test.gd" id="1_87sy2"]
+[ext_resource type="Texture2D" uid="uid://bydk5fswutfb7" path="res://assests/sprites/enemy range/gun-bullet-11523975274s7zfwgzugj.png" id="2_onn1p"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ytho8"]
+radius = 79.0
+height = 636.0
+
+[node name="bulletTest" type="Area2D" unique_id=397736545]
+script = ExtResource("1_87sy2")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=898605616]
+texture = ExtResource("2_onn1p")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=778149219]
+rotation = -1.576641
+shape = SubResource("CapsuleShape2D_ytho8")

@@ -1,11 +1,16 @@
 extends CharacterBody2D
 
 const SPEED = 130.0
-const JUMP_VELOCITY = -580.0
+
+const JUMP_VELOCITY = -450.0
+#test 
+
+
+
 
 @onready var animated_sprite = $AnimatedSprite2D
 @onready var collision_idle = $CollisionIdle   # Normale Collision
-@onready var collision_small = $CollisionSneak # Eine Collision für Sneak UND Crouch
+@onready var collision_small = $CollisionSneak # Eine Collision für Sneak UND Roll
 @onready var invincibility_timer = $InvincibilityTimer  # Timer für Unsichtbarkeit nach Treffer
 @onready var attack_area = $AttackArea  # Area2D für Angriff
 @onready var attack_timer = $AttackTimer  # Timer für Schaden während Animation
@@ -24,7 +29,8 @@ var coins_collected := 0
 var last_direction := 0
 var is_attacking := false
 var is_sneaking := false
-var is_crouching := false
+var is_rolling := false  # Umbenannt von is_crouching
+var roll_invincible := false  # NEU: Nur für die erste Hälfte der Roll-Animation
 
 # Jump-Animation Variablen
 var original_scale: Vector2
@@ -39,6 +45,7 @@ var current_attack_animation := ""
 @export var attack_sound: AudioStream  # Sound für Attacke
 @export var jump_sound: AudioStream    # Sound für Sprung
 @export var run_sound: AudioStream     # Sound für Laufen
+@export var roll_sound: AudioStream    # NEU: Sound für Rollen
 @export var footstep_interval := 0.3   # Zeit zwischen Fußschritten (Sekunden)
 
 var footstep_timer := 0.0  # Timer für Fußschritte
@@ -102,7 +109,7 @@ func _physics_process(delta: float) -> void:
 	# Prüfe ob wir gerade springen (für Animation)
 	var was_on_floor = is_on_floor()
 	
-	# Nur bewegen wenn nicht angreifen
+	# Nur bewegen wenn nicht angreifen und nicht rollen
 	if not is_attacking:
 		if not is_on_floor():
 			velocity += get_gravity() * delta
@@ -118,10 +125,10 @@ func _physics_process(delta: float) -> void:
 
 		var direction := Input.get_axis("ui_left", "ui_right")
 		if direction:
-			if is_crouching:
-				# Keine Bewegung im Crouch!
-				velocity.x = move_toward(velocity.x, 0, SPEED)
-				footstep_timer = 0.0  # Keine Fußschritte im Crouch
+			if is_rolling:
+				# Beim Rollen mit normaler Geschwindigkeit bewegen
+				velocity.x = direction * SPEED
+				footstep_timer = 0.0  # Keine Fußschritte beim Rollen
 			elif is_sneaking:
 				velocity.x = direction * (SPEED * 0.5)  # Sneak mittel
 				# NEU: Fußschritte für Sneak (langsamer)
@@ -147,9 +154,10 @@ func _physics_process(delta: float) -> void:
 	
 	# SNEAK TOGGLE (Taste C)
 	if Input.is_action_just_pressed("ui_c"):
-		# Wenn crouch aktiv ist, erst crouch beenden
-		if is_crouching:
-			is_crouching = false
+		# Wenn rollen aktiv ist, erst rollen beenden
+		if is_rolling:
+			is_rolling = false
+			roll_invincible = false  # Invincibility ausschalten
 		
 		# Sneak togglen
 		is_sneaking = !is_sneaking
@@ -158,18 +166,28 @@ func _physics_process(delta: float) -> void:
 		update_collision()
 		footstep_timer = 0.0  # Timer zurücksetzen
 	
-	# CROUCH TOGGLE (Strg-Taste) - Jetzt als Toggle!
-	if Input.is_action_just_pressed("ui_ctrl"):
+	# ROLL TOGGLE (Strg-Taste) - Umbenannt von Crouch
+	if Input.is_action_just_pressed("ui_ctrl") and is_on_floor() and not is_rolling:
+		# Nur rollen wenn am Boden und nicht bereits rollend
+		
 		# Wenn sneak aktiv ist, erst sneak beenden
 		if is_sneaking:
 			is_sneaking = false
 		
-		# Crouch togglen (umschalten)
-		is_crouching = !is_crouching
+		# Rollen starten
+		is_rolling = true
+		roll_invincible = true  # NEU: Nur für erste Hälfte der Animation
+		
+		# Roll-Sound abspielen
+		play_sound(roll_sound)
 		
 		# Collision anpassen
 		update_collision()
 		footstep_timer = 0.0  # Timer zurücksetzen
+		
+		# Roll-Animation abspielen
+		if animated_sprite.sprite_frames.has_animation("roll"):
+			play_animation_if_changed("roll")
 	
 	# Animationen mit Jump-Skalierung
 	if not is_attacking and not is_dead:
@@ -181,8 +199,9 @@ func _physics_process(delta: float) -> void:
 			reset_sprite_scale()
 			is_jumping = false
 			
-			if is_crouching:
-				play_animation_if_changed("crouch")
+			if is_rolling:
+				# Roll-Animation läuft bereits
+				pass
 			elif is_sneaking:
 				if velocity.x != 0:
 					play_animation_if_changed("sneak")
@@ -196,13 +215,13 @@ func _physics_process(delta: float) -> void:
 				play_animation_if_changed("idle")
 	
 	# Sprite flippen
-	if velocity.x != 0 and not is_crouching and not is_dead:
+	if velocity.x != 0 and not is_rolling and not is_dead:
 		animated_sprite.flip_h = velocity.x < 0
 		# Auch AttackArea flippen wenn nötig
 		if attack_area:
 			attack_area.scale.x = -1 if velocity.x < 0 else 1
 	
-	# Unsichtbarkeits-Effekt (Blinken) wenn invincible
+	# Unsichtbarkeits-Effekt (Blinken) NUR wenn von Treffer invincible
 	if is_invincible:
 		# Sinus-Welle für Blinken (0.3 bis 1.0)
 		animated_sprite.modulate.a = 0.5 + sin(Time.get_ticks_msec() * 0.02) * 0.3
@@ -221,7 +240,7 @@ func _physics_process(delta: float) -> void:
 # NEUE FUNKTION: Fußschritte verwalten
 func handle_footsteps(delta: float, is_sneaking_mode: bool):
 	# Nur Fußschritte wenn wir uns bewegen und am Boden sind
-	if velocity.x != 0 and is_on_floor() and not is_attacking:
+	if velocity.x != 0 and is_on_floor() and not is_attacking and not is_rolling:
 		var interval = footstep_interval
 		if is_sneaking_mode:
 			interval = footstep_interval * 1.5  # Langsamere Fußschritte beim Schleichen
@@ -271,11 +290,22 @@ func _on_animation_frame_changed():
 			attack_area.monitoring = false
 	
 	elif animated_sprite.animation == "attack_sword":
-		var damage_frames = [3, 4, 5]
+		var damage_frames = [14, 22, 35]
 		if animated_sprite.frame in damage_frames:
 			attack_area.monitoring = true
 		else:
 			attack_area.monitoring = false
+	
+	# Roll-Animation - Invincibility nur in den ersten Frames
+	elif animated_sprite.animation == "roll":
+		var total_frames = animated_sprite.sprite_frames.get_frame_count("roll")
+		var half_frames = total_frames / 2
+		
+		# Nur in der ersten Hälfte der Animation unverwundbar
+		if animated_sprite.frame < half_frames:
+			roll_invincible = true
+		else:
+			roll_invincible = false
 
 func _on_attack_timer_timeout():
 	if is_attacking and not has_dealt_damage:
@@ -311,10 +341,10 @@ func _on_attack_area_area_entered(area):
 		print("Enemy area hit on enter! Damage dealt: ", attack_damage)
 
 func play_jump_animation():
-	var jump_scale_factor = 1.3
+	var jump_scale_factor = 1
 	
 	animated_sprite.scale = original_scale * jump_scale_factor
-	animated_sprite.offset = Vector2(0, 10)
+	animated_sprite.offset = Vector2(0, 0)
 	
 	if animated_sprite.sprite_frames.has_animation("jump"):
 		if is_jumping:
@@ -332,7 +362,7 @@ func reset_sprite_scale():
 	animated_sprite.offset = Vector2.ZERO
 
 func take_damage(damage_amount: int = 1):
-	if is_dead or is_invincible:
+	if is_dead or is_invincible or roll_invincible:  # NEU: roll_invincible hinzugefügt
 		return false
 	
 	health -= damage_amount
@@ -340,8 +370,7 @@ func take_damage(damage_amount: int = 1):
 	
 	health_updated.emit(health)
 	
-	if animated_sprite.sprite_frames.has_animation("hit"):
-		animated_sprite.play("hit")
+	
 	
 	is_invincible = true
 	if invincibility_timer:
@@ -366,7 +395,8 @@ func die():
 	velocity = Vector2.ZERO
 	is_attacking = false
 	is_sneaking = false
-	is_crouching = false
+	is_rolling = false  # Umbenannt
+	roll_invincible = false  # NEU: zurücksetzen
 	
 	if attack_area:
 		attack_area.monitoring = false
@@ -396,6 +426,7 @@ func reset_health():
 	health = max_health
 	is_dead = false
 	is_invincible = false
+	roll_invincible = false  # NEU: zurücksetzen
 	health_updated.emit(health)
 	animated_sprite.modulate.a = 1.0
 	animated_sprite.visible = true
@@ -410,7 +441,7 @@ func update_collision():
 	if is_dead:
 		collision_idle.disabled = true
 		collision_small.disabled = true
-	elif is_crouching or is_sneaking:
+	elif is_rolling or is_sneaking:  # Sowohl Rollen als auch Sneaken nutzen kleine Collision
 		collision_idle.disabled = true
 		collision_small.disabled = false
 	else:
@@ -442,6 +473,12 @@ func _on_animation_finished():
 		if attack_area:
 			attack_area.monitoring = false
 			attack_area.monitorable = false
+	
+	# Wenn Roll-Animation endet
+	elif animated_sprite.animation == "roll":
+		is_rolling = false
+		roll_invincible = false  # Invincibility ausschalten
+		update_collision()  # Collision zurücksetzen
 
 func collect_coin(coin_value: int = 1):
 	if is_dead:

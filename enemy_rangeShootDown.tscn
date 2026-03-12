@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://bqup1h514uoe4"]
+
+[ext_resource type="PackedScene" uid="uid://dyw6tuhh4r77q" path="res://enemy_range.tscn" id="1_8a2j4"]
+
+[node name="EnemyRange" unique_id=1859135300 instance=ExtResource("1_8a2j4")]
+
+[node name="Muzzle" parent="." index="3" unique_id=1642987854]
+position = Vector2(14.897736, 63.926853)

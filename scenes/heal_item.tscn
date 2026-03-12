@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bq0vyqntkjp00"]
 
-[ext_resource type="AudioStream" uid="uid://cgbxcte6hcxkh" path="res://scenes/ozenge_pack_set_down_table_002_28718.mp3" id="1_v30yx"]
+[ext_resource type="AudioStream" uid="uid://cgbxcte6hcxkh" path="res://assests/sounds/ozenge_pack_set_down_table_002_28718.mp3" id="1_v30yx"]
 [ext_resource type="Texture2D" uid="uid://d3wmf42c3m2yd" path="res://scenes/—Pngtree—first aid box vector icon_3723482.png" id="2_y5tl3"]
 
 [sub_resource type="GDScript" id="GDScript_2n0gh"]
@@ -48,6 +48,8 @@ func _on_body_entered(body):
 size = Vector2(19, 13)
 
 [node name="HealItem" type="Area2D" unique_id=2132522895]
+collision_layer = 7
+collision_mask = 7
 script = SubResource("GDScript_2n0gh")
 pickup_sound = ExtResource("1_v30yx")
 

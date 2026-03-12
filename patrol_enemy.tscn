@@ -1,0 +1,428 @@
+[gd_scene format=3 uid="uid://3tmj60l64xtj"]
+
+[ext_resource type="AudioStream" uid="uid://cu8ax02ldl5xq" path="res://assests/sounds/tap.wav" id="1_7i1na"]
+[ext_resource type="AudioStream" uid="uid://bdavoh0gi0w11" path="res://assests/sounds/hissy-monster-sound_z1fbwsvu.mp3" id="2_6vpow"]
+[ext_resource type="Texture2D" uid="uid://cmyiqr73vtk2w" path="res://assests/sprites/waechter-19/sv_waechter-19.png" id="3_7i1na"]
+
+[sub_resource type="GDScript" id="GDScript_e1ywl"]
+script/source = "extends CharacterBody2D
+
+@export var speed := 50.0
+@export var patrol_distance := 200.0  # Wie weit der Gegner patrouilliert
+@export var damage_percent := 0.5     # 0.5 = 50% Schaden (Hälfte der HP)
+@export var health := 2
+@export var hit_sound: AudioStream     # Sound für getroffen werden
+@export var death_sound: AudioStream   # Sound für Tod
+@export var touch_sound: AudioStream   # Sound wenn er Spieler berührt
+
+@onready var animated_sprite = $AnimatedSprite2D
+@onready var audio_player = $AudioStreamPlayer2D
+@onready var collision_shape = $CollisionShape2D
+@onready var hit_area = $HitArea  # NEU: Area2D für Berührung
+
+var start_position: Vector2
+var moving_right := true
+var is_dead := false
+var player: CharacterBody2D
+var can_damage := true  # Verhindert Mehrfachschaden
+var damage_cooldown := 1.0  # 1 Sekunde Pause zwischen Schaden
+
+signal enemy_died
+
+func _ready():
+	add_to_group(\"enemy\")
+	
+	# Startposition merken
+	start_position = global_position
+	
+	# Spieler finden
+	player = get_tree().get_first_node_in_group(\"player\")
+	if not player:
+		print(\"Warning: No player found in group 'player'\")
+	
+	# Audio-Player einrichten
+	if audio_player:
+		audio_player.max_distance = 800
+	
+	# HitArea einrichten - DAS IST WICHTIG!
+	if hit_area:
+		hit_area.body_entered.connect(_on_hit_area_body_entered)
+		print(\"HitArea verbunden!\")
+	else:
+		print(\"WARNUNG: Keine HitArea gefunden!\")
+	
+	# Animation starten
+	if animated_sprite:
+		animated_sprite.play(\"idle\")
+
+func _physics_process(delta):
+	if is_dead:
+		velocity.x = move_toward(velocity.x, 0, speed)
+		move_and_slide()
+		return
+	
+	# Patrouillieren
+	if moving_right:
+		velocity.x = speed
+		if global_position.x >= start_position.x + patrol_distance:
+			moving_right = false
+			animated_sprite.flip_h = true
+	else:
+		velocity.x = -speed
+		if global_position.x <= start_position.x - patrol_distance:
+			moving_right = true
+			animated_sprite.flip_h = false
+	
+	# Animation
+	if animated_sprite:
+		if velocity.x != 0:
+			animated_sprite.play(\"run\")
+		else:
+			animated_sprite.play(\"idle\")
+	
+	move_and_slide()
+
+# NEU: Wird aufgerufen wenn ein Body die HitArea betritt
+func _on_hit_area_body_entered(body):
+	if is_dead or not can_damage:
+		return
+	
+	# Prüfen ob es der Spieler ist
+	if body.is_in_group(\"player\"):
+		print(\"PatrolEnemy HAT Spieler berührt!\")
+		
+		# Sound abspielen
+		play_sound(touch_sound)
+		
+		# Schaden verursachen
+		if body.has_method(\"take_damage\"):
+			var damage_amount = ceil(body.max_health * damage_percent)
+			body.take_damage(damage_amount)
+			print(\"Spieler verliert \", damage_amount, \" HP (\", damage_percent * 100, \"%)\")
+			
+			# Cooldown aktivieren (kein Mehrfachschaden)
+			can_damage = false
+			await get_tree().create_timer(damage_cooldown).timeout
+			can_damage = true
+
+# Die alte Funktion kann weg oder als Backup bleiben
+func _on_player_touched(player_body):
+	# Diese Funktion wird nicht mehr benötigt, da wir die Area verwenden
+	pass
+
+func take_damage(damage_amount: int = 1):
+	if is_dead:
+		return
+	
+	health -= damage_amount
+	print(\"PatrolEnemy took damage! Health: \", health)
+	
+	# Getroffen-Sound
+	play_sound(hit_sound)
+	if animated_sprite.sprite_frames.has_animation(\"hit\"):
+		animated_sprite.play(\"hit\")
+		await animated_sprite.animation_finished
+	# Kurze Rückstoß-Animation
+	if animated_sprite:
+		animated_sprite.modulate = Color.RED
+		await get_tree().create_timer(0.1).timeout
+		animated_sprite.modulate = Color.WHITE
+	
+	if health <= 0:
+		die()
+
+func die():
+	is_dead = true
+	velocity = Vector2.ZERO
+	
+	# Todessound
+	play_sound(death_sound)
+	
+	if animated_sprite:
+		if animated_sprite.sprite_frames.has_animation(\"death\"):
+			animated_sprite.play(\"death\")
+		else:
+			# Einfach verschwinden
+			visible = false
+	
+	enemy_died.emit()
+	
+	# Collision deaktivieren
+	set_collision_layer_value(1, false)
+	set_collision_mask_value(1, false)
+	if collision_shape:
+		collision_shape.disabled = true
+	if hit_area:
+		hit_area.monitoring = false  # Auch HitArea deaktivieren
+	
+	# Entfernen
+	if animated_sprite and animated_sprite.sprite_frames.has_animation(\"death\"):
+		await animated_sprite.animation_finished
+	
+	queue_free()
+
+func play_sound(sound: AudioStream):
+	if not audio_player or not sound:
+		return
+	
+	audio_player.pitch_scale = randf_range(0.95, 1.05)
+	audio_player.stream = sound
+	audio_player.play()
+"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6vpow"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(1152, 192, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x8xim"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(1344, 192, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xcrep"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(1536, 192, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_14o6i"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(1152, 256, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0566t"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(1344, 256, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xogr8"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(1536, 256, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1ao7o"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(1152, 320, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c44l2"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(1344, 320, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bh4i3"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(1536, 320, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xc6tu"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(768, 256, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pj2hh"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(960, 256, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_smv01"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(0, 0, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qanov"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(192, 0, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1f71g"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(384, 0, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_hhnf3"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(0, 64, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_egx6d"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(192, 64, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yj6f0"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(384, 64, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_517uf"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(0, 128, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kked8"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(192, 128, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_lwfqt"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(384, 128, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_70xls"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(0, 192, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0io0g"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(192, 192, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xeae5"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(384, 192, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vtda0"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(0, 256, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5tua1"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(192, 256, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_c6w8a"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(384, 256, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4nebx"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(0, 320, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_xoeyq"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(192, 320, 192, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dvq3u"]
+atlas = ExtResource("3_7i1na")
+region = Rect2(384, 320, 192, 64)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_7i1na"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6vpow")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x8xim")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xcrep")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_14o6i")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0566t")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xogr8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1ao7o")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c44l2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bh4i3")
+}],
+"loop": false,
+"name": &"death",
+"speed": 9.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xc6tu")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pj2hh")
+}],
+"loop": false,
+"name": &"hit",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_smv01")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_qanov")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1f71g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_hhnf3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_egx6d")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yj6f0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_517uf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kked8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lwfqt")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_70xls")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0io0g")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xeae5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_vtda0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5tua1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c6w8a")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4nebx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_xoeyq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_dvq3u")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 8.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_q1714"]
+radius = 22.022715
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_x8xim"]
+radius = 24.020824
+
+[node name="PatrolEnemy" type="CharacterBody2D" unique_id=1592652767]
+script = SubResource("GDScript_e1ywl")
+hit_sound = ExtResource("1_7i1na")
+death_sound = ExtResource("2_6vpow")
+touch_sound = ExtResource("1_7i1na")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=439492140]
+position = Vector2(25.376678, -3.8707573)
+scale = Vector2(0.71482635, 0.7540389)
+sprite_frames = SubResource("SpriteFrames_7i1na")
+animation = &"idle"
+autoplay = "idle"
+frame_progress = 0.09848384
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=645029458]
+light_mask = 7
+visibility_layer = 7
+position = Vector2(26, -1)
+shape = SubResource("CircleShape2D_q1714")
+
+[node name="HitArea" type="Area2D" parent="." unique_id=329060132]
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HitArea" unique_id=1973987132]
+position = Vector2(26, 0)
+shape = SubResource("CircleShape2D_x8xim")
+
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=2104100322]
