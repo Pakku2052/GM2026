@@ -2,30 +2,10 @@
 
 [ext_resource type="Script" uid="uid://dugxf13fmp36y" path="res://scripts/main_menu.gd" id="1_ekxnf"]
 [ext_resource type="Texture2D" uid="uid://ddf414r5l8bho" path="res://assests/sprites/mainimage.png" id="2_ekxnf"]
+[ext_resource type="FontFile" uid="uid://chi4qlaayffvb" path="res://assests/fonts/PixelOperator8.ttf" id="3_bqqt6"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_1ajci"]
 bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
-
-[sub_resource type="FontFile" id="FontFile_0qop8"]
-cache/0/variation_coordinates = {}
-cache/0/face_index = 0
-cache/0/embolden = 0.0
-cache/0/transform = Transform2D(1, 0, 0, 1, 0, 0)
-cache/0/spacing_top = 0
-cache/0/spacing_bottom = 0
-cache/0/spacing_space = 0
-cache/0/spacing_glyph = 0
-cache/0/baseline_offset = 0.0
-cache/0/16/0/ascent = 0.0
-cache/0/16/0/descent = 0.0
-cache/0/16/0/underline_position = 0.0
-cache/0/16/0/underline_thickness = 0.0
-cache/0/16/0/scale = 1.0
-cache/0/40/0/ascent = 0.0
-cache/0/40/0/descent = 0.0
-cache/0/40/0/underline_position = 0.0
-cache/0/40/0/underline_thickness = 0.0
-cache/0/40/0/scale = 1.0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ekxnf"]
 bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
@@ -112,7 +92,7 @@ layout_mode = 2
 process_mode = 3
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_fonts/font = SubResource("FontFile_0qop8")
+theme_override_fonts/font = ExtResource("3_bqqt6")
 theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxFlat_ekxnf")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_bqqt6")
@@ -124,6 +104,7 @@ text = "Start"
 process_mode = 3
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("3_bqqt6")
 theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxFlat_rtw2f")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_oa1go")
@@ -135,6 +116,7 @@ text = "Setting"
 process_mode = 3
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_fonts/font = ExtResource("3_bqqt6")
 theme_override_font_sizes/font_size = 40
 theme_override_styles/normal = SubResource("StyleBoxFlat_5dd4i")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_lgwnu")
