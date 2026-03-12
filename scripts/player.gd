@@ -1,8 +1,13 @@
 extends CharacterBody2D
 
 const SPEED = 130.0
+
 const JUMP_VELOCITY = -450.0
 #test 
+
+const JUMP_VELOCITY = -580.0
+
+
 @onready var animated_sprite = $AnimatedSprite2D
 @onready var collision_idle = $CollisionIdle   # Normale Collision
 @onready var collision_small = $CollisionSneak # Eine Collision für Sneak UND Roll
@@ -486,3 +491,7 @@ func collect_coin(coin_value: int = 1):
 func reset_coins():
 	coins_collected = 0
 	coins_updated.emit(coins_collected)
+
+
+func _on_menu_button_pressed() -> void:
+	pass # Replace with function body.

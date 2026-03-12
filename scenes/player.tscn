@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://bw1idc6td8534" path="res://assests/sounds/running.wav" id="4_a8ls1"]
 [ext_resource type="Texture2D" uid="uid://bj217570d6mgd" path="res://assests/sprites/Black Knight/SpriteSheets_Separated/Attack_v1/Black_Knight_Attack_v1.png" id="6_f1ej7"]
 [ext_resource type="Texture2D" uid="uid://bdko2bmmmnfrk" path="res://assests/sprites/player/Player_death.png" id="6_qfm1y"]
+
 [ext_resource type="Texture2D" uid="uid://c58fabwatag63" path="res://assests/sprites/Black Knight/SpriteSheets_Separated/Attack_v2/Black_Knight_Attack_v2.png" id="7_oprun"]
 [ext_resource type="Texture2D" uid="uid://bjemor20e37sa" path="res://assests/sprites/Black Knight/SpriteSheets_Separated/Roll/Black_Knight_Roll.png" id="8_a8ls1"]
 [ext_resource type="Texture2D" uid="uid://b805qk1bscd6y" path="res://assests/sprites/Black Knight/SpriteSheets_Separated/Idle/Black_Knight_Idle.png" id="10_qfm1y"]
@@ -14,6 +15,13 @@
 [ext_resource type="Texture2D" uid="uid://cmnhobrntdnd" path="res://assests/sprites/Black Knight/SpriteSheets_Separated/Mid_Air/Black_Knight_Mid_Air.png" id="12_4r5pv"]
 [ext_resource type="Texture2D" uid="uid://c38a688ku513v" path="res://assests/sprites/Black Knight/SpriteSheets_Separated/Fall_Light/Black_Knight_Fall_Light.png" id="13_60mlk"]
 [ext_resource type="Texture2D" uid="uid://df38s3iawfghs" path="res://assests/sprites/Black Knight/SpriteSheets_Separated/Run/Black_Knight_Run.png" id="14_i4ail"]
+
+[ext_resource type="Texture2D" uid="uid://iodtli6wdxa6" path="res://assests/sprites/player/Player_got_hit.png" id="7_fulsm"]
+[ext_resource type="Texture2D" uid="uid://didqgefy1pdto" path="res://assests/sprites/player/Player_jump_AoE_Spell.png" id="10_4r5pv"]
+[ext_resource type="Texture2D" uid="uid://cnard76f8cufx" path="res://assests/sprites/player/Player_kick.png" id="11_60mlk"]
+[ext_resource type="Texture2D" uid="uid://bio5kc1t73m70" path="res://assests/sprites/player/Player_sneak_bad.png" id="13_i4ail"]
+[ext_resource type="PackedScene" uid="uid://dvnqr8cpbebl5" path="res://scenes/axe.tscn" id="17_qfm1y"]
+
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_j2b1d"]
 atlas = ExtResource("2_jej6c")
@@ -1321,6 +1329,47 @@ size = Vector2(4.771968, 3.2845998)
 radius = 273.50012
 height = 1087.6556
 
+[sub_resource type="Animation" id="Animation_qfm1y"]
+length = 1.0666667
+
+[sub_resource type="Animation" id="Animation_fulsm"]
+resource_name = "hand"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Handpoint:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(3.0333333),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-18, -190)]
+}
+
+[sub_resource type="Animation" id="Animation_4r5pv"]
+resource_name = "new_animation"
+length = 2.0333333
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Handpoint:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(),
+"transitions": PackedFloat32Array(),
+"update": 0,
+"values": []
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_fulsm"]
+_data = {
+&"RESET": SubResource("Animation_qfm1y"),
+&"hand": SubResource("Animation_fulsm"),
+&"new_animation": SubResource("Animation_4r5pv")
+}
+
 [node name="Player" type="CharacterBody2D" unique_id=1725467600]
 z_index = 5
 scale = Vector2(0.263254, 0.32179302)
@@ -1361,3 +1410,16 @@ shape = SubResource("CapsuleShape2D_jej6c")
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=196233850]
 
 [node name="FootstepsPlayer" type="AudioStreamPlayer2D" parent="." unique_id=862186682]
+
+[node name="Handpoint" type="Marker2D" parent="." unique_id=1478691267]
+position = Vector2(3, -185.00002)
+rotation = 0.19541824
+gizmo_extents = 0.0
+
+[node name="Axe" parent="Handpoint" unique_id=1247944146 instance=ExtResource("17_qfm1y")]
+position = Vector2(-1.9619751, 0.38833618)
+rotation = 2.8652127
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1459948186]
+libraries/ = SubResource("AnimationLibrary_fulsm")
+autoplay = &"new_animation"
