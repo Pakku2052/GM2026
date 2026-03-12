@@ -47,14 +47,20 @@ script = ExtResource("1_n87rw")
 process_mode = 2
 
 [node name="TextureRect" type="TextureRect" parent="Menu" unique_id=507943035]
-offset_right = 1147.0
-offset_bottom = 644.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 texture = ExtResource("2_myx47")
 expand_mode = 1
 
 [node name="Panel" type="Panel" parent="Menu" unique_id=390732208]
-offset_right = 1154.0
-offset_bottom = 650.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 
 [node name="Buttons" type="VBoxContainer" parent="Menu/Panel" unique_id=10570881]
 layout_mode = 0
