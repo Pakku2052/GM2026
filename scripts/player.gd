@@ -6,8 +6,7 @@ const JUMP_VELOCITY = -450.0
 #test 
 
 
-@onready var player = $Player
-@onready var death_menu = $DeathMenu
+
 
 @onready var animated_sprite = $AnimatedSprite2D
 @onready var collision_idle = $CollisionIdle   # Normale Collision
