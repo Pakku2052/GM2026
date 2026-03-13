@@ -6,7 +6,6 @@
 [ext_resource type="Texture2D" uid="uid://de6jmgsrvi28i" path="res://assests/sprites/newWorld/Texture/TX Tileset Ground.png" id="2_ssvqc"]
 [ext_resource type="PackedScene" uid="uid://drp5v6ixggsaf" path="res://scenes/coin.tscn" id="4_lbhrr"]
 [ext_resource type="PackedScene" uid="uid://c0byx0va05j3s" path="res://scenes/killzone.tscn" id="5_iywne"]
-[ext_resource type="FontFile" uid="uid://bdhyns708bj2r" path="res://assests/fonts/PixelOperator8-Bold.ttf" id="7_u5sy4"]
 [ext_resource type="Script" uid="uid://0qclv8n8kwtx" path="res://scripts/ui.gd" id="8_0tnpc"]
 [ext_resource type="FontFile" uid="uid://chi4qlaayffvb" path="res://assests/fonts/PixelOperator8.ttf" id="9_vtaks"]
 [ext_resource type="Texture2D" uid="uid://bsm80m33k507x" path="res://assests/sprites/coin.png" id="10_vtaks"]
@@ -17,6 +16,7 @@
 [ext_resource type="PackedScene" uid="uid://g60n6ekguivl" path="res://scenes/pause_menu.tscn" id="19_264po"]
 [ext_resource type="PackedScene" uid="uid://b78ybkuryvay8" path="res://scenes/torch.tscn" id="20_1kice"]
 [ext_resource type="PackedScene" uid="uid://db3l773j0rxe8" path="res://boss.tscn" id="20_5newe"]
+[ext_resource type="PackedScene" uid="uid://c4e2nstd6oq34" path="res://scenes/death_menu.tscn" id="20_37s47"]
 [ext_resource type="PackedScene" uid="uid://dbn380p5k73qh" path="res://scenes/fire.tscn" id="21_5newe"]
 [ext_resource type="PackedScene" uid="uid://bqup1h514uoe4" path="res://enemy_rangeShootDown.tscn" id="22_37s47"]
 [ext_resource type="Texture2D" uid="uid://bxhtae0sj116w" path="res://assests/sprites/newWorld/background/background_layer_1.png" id="22_e1j6l"]
@@ -2779,58 +2779,6 @@ _data = {
 &"move": SubResource("Animation_p57ef")
 }
 
-[sub_resource type="GDScript" id="GDScript_itto5"]
-script/source = "extends CanvasLayer
-
-@onready var color_rect = $ColorRect
-@onready var button = $Button
-
-func _ready():
-	visible = false
-	layer = 10
-	process_mode = PROCESS_MODE_ALWAYS
-	
-	# ColorRect auf volle Größe setzen (KEINE Positionierung des CanvasLayer selbst)
-	if color_rect:
-		# Das ColorRect wird über Layout im Editor auf \"Full Rect\" gesetzt
-		# oder per Code:
-		color_rect.size = get_viewport().get_visible_rect().size
-		color_rect.position = Vector2.ZERO
-		color_rect.mouse_filter = Control.MOUSE_FILTER_STOP
-
-func show_death_screen():
-	visible = true
-	
-	if color_rect:
-		color_rect.color = Color(0, 0, 0, 1)
-	
-	get_tree().paused = true
-
-func _on_restart_button_pressed():
-	get_tree().paused = false
-	get_tree().reload_current_scene()
-
-func _on_main_menu_button_pressed():
-	get_tree().paused = false
-	get_tree().change_scene_to_file(\"res://scenes/MainMenu.tscn\")
-	
-		
-func _on_quit_button_pressed():
-	get_tree().quit() 
-"
-
-[sub_resource type="FontVariation" id="FontVariation_u5sy4"]
-base_font = ExtResource("7_u5sy4")
-
-[sub_resource type="FontVariation" id="FontVariation_gee14"]
-base_font = ExtResource("7_u5sy4")
-
-[sub_resource type="Theme" id="Theme_u5sy4"]
-default_font = ExtResource("7_u5sy4")
-
-[sub_resource type="FontVariation" id="FontVariation_0tnpc"]
-base_font = ExtResource("7_u5sy4")
-
 [sub_resource type="FontVariation" id="FontVariation_kvpfn"]
 base_font = ExtResource("9_vtaks")
 
@@ -2936,6 +2884,8 @@ data = PackedByteArray("SUQzAwAAAABILlRZRVIAAAAGAAAAMjAxNABUREFUAAAABgAAADEzMDMA
 process_mode = 3
 position = Vector2(212, 17)
 script = SubResource("GDScript_dinhu")
+
+[node name="DeathMenu" parent="." unique_id=199708084 instance=ExtResource("20_37s47")]
 
 [node name="Player" parent="." unique_id=1725467600 groups=["player"] instance=ExtResource("1_uwrxv")]
 position = Vector2(290.00146, -686)
@@ -3290,7 +3240,3 @@ position = Vector2(5567, -729)
 position = Vector2(5672, -730)
 
 [connection signal="coins_updated" from="Player" to="UI" method="_on_player_coins_updated"]
-[connection signal="player_died" from="Player" to="DeathScreen" method="_on_player_player_died"]
-[connection signal="pressed" from="DeathScreen/RestartButton" to="DeathScreen" method="_on_restart_button_pressed"]
-[connection signal="pressed" from="DeathScreen/QuitButton" to="DeathScreen" method="_on_quit_button_pressed"]
-[connection signal="pressed" from="DeathScreen/MenuButton" to="Player" method="_on_menu_button_pressed"]

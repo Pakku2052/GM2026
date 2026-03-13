@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://c4e2nstd6oq34"]
+
+[ext_resource type="Texture2D" uid="uid://88id1dx258xf" path="res://scenes/GameOver.png" id="1_gm7js"]
+[ext_resource type="Script" uid="uid://cko54oxg1lxys" path="res://scenes/death_menu.gd" id="1_ox6ks"]
+[ext_resource type="FontFile" uid="uid://bdhyns708bj2r" path="res://assests/fonts/PixelOperator8-Bold.ttf" id="2_ox6ks"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ox6ks"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
+
+[node name="DeathMenu" type="CanvasLayer" unique_id=199708084]
+process_mode = 2
+script = ExtResource("1_ox6ks")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1986496485]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_gm7js")
+expand_mode = 1
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=550408879]
+light_mask = 513
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 4.0
+offset_top = -2.0
+offset_right = 4.0
+offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ox6ks")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=192778459]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+size_flags_stretch_ratio = 19.63
+
+[node name="RestartButtom" type="Button" parent="PanelContainer/VBoxContainer" unique_id=718623366]
+process_mode = 2
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ox6ks")
+theme_override_font_sizes/font_size = 40
+text = "New Game"
+
+[node name="QuitButton" type="Button" parent="PanelContainer/VBoxContainer" unique_id=418744377]
+process_mode = 2
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_ox6ks")
+theme_override_font_sizes/font_size = 40
+text = "Quit
+"
+
+[connection signal="pressed" from="PanelContainer/VBoxContainer/RestartButtom" to="." method="_on_restart_buttom_pressed"]
+[connection signal="pressed" from="PanelContainer/VBoxContainer/QuitButton" to="." method="_on_quit_button_pressed"]
