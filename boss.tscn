@@ -1,8 +1,10 @@
 [gd_scene format=3 uid="uid://db3l773j0rxe8"]
 
 [ext_resource type="Script" uid="uid://d3cten10uqeki" path="res://boss.gd" id="1_we8h1"]
+[ext_resource type="AudioStream" uid="uid://5lvd0hodu0kh" path="res://assests/sounds/boss_attack.wav" id="2_ef0k6"]
 [ext_resource type="Texture2D" uid="uid://cqme4qm87a2hx" path="res://assests/sprites/Undead executioner puppet/png/attacking.png" id="2_kvofc"]
 [ext_resource type="Texture2D" uid="uid://bkooi4oim8u8w" path="res://assests/sprites/Undead executioner puppet/png/death.png" id="3_ef0k6"]
+[ext_resource type="AudioStream" uid="uid://csybt6ikcn54a" path="res://assests/sounds/the-roar-of-a-big-old-wolf.mp3" id="3_ry61v"]
 [ext_resource type="Texture2D" uid="uid://deeqetooh24y8" path="res://assests/sprites/Undead executioner puppet/png/idle.png" id="4_ry61v"]
 [ext_resource type="Texture2D" uid="uid://ckqvn3ifc74m" path="res://assests/sprites/Undead executioner puppet/png/skill1.png" id="5_kles1"]
 [ext_resource type="Script" uid="uid://dkwoho3cwwq5o" path="res://attack_area.gd" id="6_etj48"]
@@ -206,6 +208,18 @@ animations = [{
 "texture": SubResource("AtlasTexture_1s1j2")
 }, {
 "duration": 1.0,
+"texture": SubResource("AtlasTexture_1s1j2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1s1j2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1s1j2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_1s1j2")
+}, {
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_km2bi")
 }, {
 "duration": 1.0,
@@ -299,7 +313,7 @@ animations = [{
 }],
 "loop": false,
 "name": &"death",
-"speed": 8.0
+"speed": 4.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -316,6 +330,23 @@ animations = [{
 }],
 "loop": true,
 "name": &"idle",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_44gid")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_euk8c")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wlyfq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_c30dg")
+}],
+"loop": true,
+"name": &"run",
 "speed": 5.0
 }, {
 "frames": [{
@@ -361,30 +392,37 @@ animations = [{
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3x3fb"]
-size = Vector2(20, 54)
+size = Vector2(50.611893, 62.64324)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_kvofc"]
-size = Vector2(128.80768, 40.88172)
+size = Vector2(401.50903, 62.409348)
 
 [node name="boss" type="CharacterBody2D" unique_id=737059385]
-scale = Vector2(1.755476, 1.7046354)
+scale = Vector2(2.3202407, 2.701806)
+collision_layer = 2
 collision_mask = 2
 script = ExtResource("1_we8h1")
-attack_range = 50.0
+attack_cooldown = 4.0
+max_health = 30
+current_health = 30
+attack_sound = ExtResource("2_ef0k6")
+death_sound = ExtResource("3_ry61v")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=717242018]
 position = Vector2(47.70116, 0)
 sprite_frames = SubResource("SpriteFrames_6dlkp")
-animation = &"skill"
+animation = &"death"
 autoplay = "idle"
+frame = 17
+frame_progress = 1.0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=2140072144]
-visible = false
-position = Vector2(42, 6)
+position = Vector2(51.59633, 1.9898446)
+scale = Vector2(1.0000004, 1.0000002)
 shape = SubResource("RectangleShape2D_3x3fb")
 
 [node name="RayCast2D" type="RayCast2D" parent="." unique_id=1972057860]
-position = Vector2(41.954033, 0.30487806)
+position = Vector2(44.391945, -16.2854)
 
 [node name="AttackArea" type="Area2D" parent="." unique_id=886111242]
 position = Vector2(57.758633, 0.91463417)
@@ -393,7 +431,7 @@ collision_mask = 2
 script = ExtResource("6_etj48")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AttackArea" unique_id=1069818447]
-position = Vector2(-35.70591, -1.3705678)
+position = Vector2(-21.217026, -5.9584737)
 shape = SubResource("RectangleShape2D_kvofc")
 
 [node name="SummonTimer" type="Timer" parent="." unique_id=80782205]
@@ -402,7 +440,7 @@ shape = SubResource("RectangleShape2D_kvofc")
 one_shot = true
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=892497082]
-position = Vector2(41.666676, 0.30487806)
+position = Vector2(41.806007, -4.0713506)
 
 [node name="Label" type="Label" parent="." unique_id=405514703]
 offset_left = 20.68966
@@ -412,5 +450,3 @@ offset_bottom = -15.109756
 theme_override_fonts/font = ExtResource("7_kvofc")
 theme_override_font_sizes/font_size = 8
 metadata/_edit_use_anchors_ = true
-
-[connection signal="body_entered" from="AttackArea" to="." method="_on_attack_area_body_entered"]

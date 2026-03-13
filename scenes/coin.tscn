@@ -198,6 +198,7 @@ _data = {
 }
 
 [node name="Coin" type="Area2D" unique_id=1723445076]
+scale = Vector2(1.5200003, 1.4400003)
 collision_mask = 2
 script = ExtResource("1_i64fm")
 

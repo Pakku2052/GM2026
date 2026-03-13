@@ -39,11 +39,13 @@ var is_jumping := false
 
 # NEUE VARIABLEN FÜR ANGRIFF
 var attack_damage := 1
+var stab_damage := 1  # NEU: Höherer Schaden für Stab
 var has_dealt_damage := false  # Verhindert Mehrfachschaden pro Animation
 var current_attack_animation := ""
 
 # NEUE SOUND VARIABLEN
-@export var attack_sound: AudioStream  # Sound für Attacke
+@export var attack_sound: AudioStream  # Sound für Attacke (Melee)
+@export var stab_sound: AudioStream    # NEU: Sound für Stab-Attacke
 @export var jump_sound: AudioStream    # Sound für Sprung
 @export var run_sound: AudioStream     # Sound für Laufen
 @export var roll_sound: AudioStream    # NEU: Sound für Rollen
@@ -149,7 +151,7 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("ui_1"):
 		play_attack_animation("attack_melee")
 	elif Input.is_action_just_pressed("ui_2"):
-		play_attack_animation("attack_stab")
+		play_attack_animation("attack_stab", true)  # NEU: True für Stab-Sound
 	elif Input.is_action_just_pressed("ui_3"):
 		play_attack_animation("attack_sword")
 	
@@ -284,11 +286,16 @@ func _on_animation_frame_changed():
 	
 	# Für andere Angriffsanimationen
 	elif animated_sprite.animation == "attack_stab":
-		var damage_frames = [2, 3]
+		var damage_frames = [4, 10, 18, 24, 31]
 		if animated_sprite.frame in damage_frames:
 			attack_area.monitoring = true
 		else:
 			attack_area.monitoring = false
+		
+		# Schaden bei einem bestimmten Frame
+		if animated_sprite.frame == 2 and not has_dealt_damage:
+			deal_melee_damage()
+			has_dealt_damage = true
 	
 	elif animated_sprite.animation == "attack_sword":
 		var damage_frames = [14, 22, 35]
@@ -296,6 +303,11 @@ func _on_animation_frame_changed():
 			attack_area.monitoring = true
 		else:
 			attack_area.monitoring = false
+		
+		# Schaden bei einem bestimmten Frame
+		if animated_sprite.frame == 14 and not has_dealt_damage:
+			deal_melee_damage()
+			has_dealt_damage = true
 	
 	# Roll-Animation - Invincibility nur in den ersten Frames
 	elif animated_sprite.animation == "roll":
@@ -317,29 +329,37 @@ func deal_melee_damage():
 	if not attack_area:
 		return
 	
+	# Bestimme den Schaden basierend auf der aktuellen Animation
+	var current_damage = attack_damage
+	if current_attack_animation == "attack_stab":
+		current_damage = stab_damage
+		print("Stab attack with damage: ", current_damage)  # Debug
+	
 	# Überprüfe alle Körper in der AttackArea
 	for body in attack_area.get_overlapping_bodies():
 		if body.is_in_group("enemy") and body.has_method("take_damage"):
-			body.take_damage(attack_damage)
-			print("Enemy hit! Damage dealt: ", attack_damage)
+			body.take_damage(current_damage)
+			print("Enemy hit! Damage dealt: ", current_damage)
 	
 	# Überprüfe auch Areas
 	for area in attack_area.get_overlapping_areas():
 		var parent = area.get_parent()
 		if parent and parent.has_method("take_damage") and parent.is_in_group("enemy"):
-			parent.take_damage(attack_damage)
-			print("Enemy area hit! Damage dealt: ", attack_damage)
+			parent.take_damage(current_damage)
+			print("Enemy area hit! Damage dealt: ", current_damage)
 
 func _on_attack_area_body_entered(body):
 	if is_attacking and body.is_in_group("enemy") and body.has_method("take_damage"):
-		body.take_damage(attack_damage)
-		print("Enemy hit on enter! Damage dealt: ", attack_damage)
+		var current_damage = stab_damage if current_attack_animation == "attack_stab" else attack_damage
+		body.take_damage(current_damage)
+		print("Enemy hit on enter! Damage dealt: ", current_damage)
 
 func _on_attack_area_area_entered(area):
 	var parent = area.get_parent()
 	if is_attacking and parent and parent.has_method("take_damage") and parent.is_in_group("enemy"):
-		parent.take_damage(attack_damage)
-		print("Enemy area hit on enter! Damage dealt: ", attack_damage)
+		var current_damage = stab_damage if current_attack_animation == "attack_stab" else attack_damage
+		parent.take_damage(current_damage)
+		print("Enemy area hit on enter! Damage dealt: ", current_damage)
 
 func play_jump_animation():
 	var jump_scale_factor = 1
@@ -449,7 +469,7 @@ func update_collision():
 		collision_idle.disabled = false
 		collision_small.disabled = true
 
-func play_attack_animation(anim_name: String):
+func play_attack_animation(anim_name: String, use_stab_sound: bool = false):  # NEU: Parameter für Stab-Sound
 	if not is_attacking and not is_dead:
 		is_attacking = true
 		has_dealt_damage = false
@@ -457,8 +477,11 @@ func play_attack_animation(anim_name: String):
 		play_animation_if_changed(anim_name)
 		reset_sprite_scale()
 		
-		# NEU: Attack-Sound abspielen
-		play_sound(attack_sound)
+		# NEU: Unterschiedliche Sounds für verschiedene Attacken
+		if use_stab_sound and stab_sound:
+			play_sound(stab_sound)
+		else:
+			play_sound(attack_sound)
 		
 		if attack_timer:
 			attack_timer.start(0.3)

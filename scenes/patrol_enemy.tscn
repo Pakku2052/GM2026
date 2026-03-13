@@ -373,6 +373,47 @@ animations = [{
 "loop": true,
 "name": &"idle",
 "speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fouxx")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wycia")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q0hra")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_th4n5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_a7xip")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7pkx7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_6f8xf")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0csaq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_72go2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_jlc6b")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_typup")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4qbni")
+}],
+"loop": true,
+"name": &"run",
+"speed": 8.0
 }]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_lhsaf"]
@@ -390,7 +431,7 @@ death_sound = ExtResource("2_j5dlp")
 position = Vector2(0.24665034, 1.0339464)
 scale = Vector2(0.39823818, 0.40388516)
 sprite_frames = SubResource("SpriteFrames_7025r")
-animation = &"idle"
+animation = &"run"
 autoplay = "idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=701266027]
