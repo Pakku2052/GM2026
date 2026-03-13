@@ -2,13 +2,8 @@
 
 importer="wav"
 type="AudioStreamWAV"
-
-uid="uid://cr6rgc25rqb2j"
-path="res://.godot/imported/jump.wav-9f632829c6db2d0efb9c0a84d3004aa6.sample"
-
 uid="uid://bnohl4x4mcrds"
 path="res://.godot/imported/melee.wav-22c2ac0f6b7726008871652bfa7cd933.sample"
-
 
 [deps]
 
