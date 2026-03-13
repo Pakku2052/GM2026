@@ -4,6 +4,9 @@
 [ext_resource type="Script" uid="uid://cko54oxg1lxys" path="res://scenes/death_menu.gd" id="1_ox6ks"]
 [ext_resource type="FontFile" uid="uid://bdhyns708bj2r" path="res://assests/fonts/PixelOperator8-Bold.ttf" id="2_ox6ks"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ox6ks"]
+bg_color = Color(0.60038817, 0.60038817, 0.60038817, 0)
+
 [node name="DeathMenu" type="CanvasLayer" unique_id=199708084]
 process_mode = 2
 script = ExtResource("1_ox6ks")
@@ -28,6 +31,7 @@ offset_right = 4.0
 offset_bottom = -2.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ox6ks")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=192778459]
 layout_mode = 2
